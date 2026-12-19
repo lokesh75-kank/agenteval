@@ -3,48 +3,34 @@ layout: home
 
 hero:
   name: AgentEval
-  text: Reliability testing for LLM agents
-  tagline: Run every scenario N times, get a determinism score, grounding checks, and an audit-ready report your QA or compliance team can file.
+  text: Will your agent pass again?
+  tagline: Run a task several times. Check the answers, tool calls and citations. See which attempts passed and why.
   actions:
     - theme: brand
-      text: Get started
+      text: Try the demo
       link: /guide/getting-started
     - theme: alt
-      text: Why determinism? (case study)
-      link: /case-studies/25-percent-determinism
+      text: Coding agents (preview)
+      link: /guide/coding-agents
     - theme: alt
       text: GitHub
       link: https://github.com/lokesh75-kank/agenteval
 
 features:
-  - title: Determinism scoring
-    details: The same input, N runs. A scenario that answers differently across identical runs is flaky, and a single hand-check will never catch it. AgentEval reports passingRuns/totalRuns as a first-class number.
-  - title: Any agent, any language
-    details: Wrap a JS agent in a ten-line adapter, run a Python (or any-language) agent as a subprocess, or skip running entirely and score traces you already collect from OpenTelemetry or LangSmith.
-  - title: Grounding and citations
-    details: Assert that every factual claim is cited, citations resolve against known sources, and quoted text matches the source verbatim. Built for regulated and high-stakes domains.
-  - title: Audit-ready reports
-    details: A self-contained HTML report with the verdict, per-run results, determinism scores, and the exact configuration that produced them. Evidence a reviewer can file, not a dashboard screenshot.
+  - title: Measure repeatability
+    details: Run the same scenario three times. AgentEval reports the fraction of attempts that met your checks.
+  - title: Use existing traces
+    details: Replay recorded attempts from OpenTelemetry or LangSmith without calling a model again.
+  - title: Check the evidence
+    details: Test whether the agent called the right tools and whether its citations match the sources you provide.
+  - title: Review a change
+    details: Open a self-contained HTML report or compare a fresh run with a saved baseline in CI.
 ---
 
-## Install
+## One cancellation question, three answers
 
-::: code-group
+Each demo trace records a policy lookup. Only one answer tells the customer to go to **Settings > Billing**. The other two miss a required step.
 
-```bash [Node / TypeScript]
-npm install agenteval-core
-```
+![The demo report shows a 1/3 cancellation pass rate and two passing scenarios](./assets/report-screenshot.png)
 
-```bash [Python]
-pip install agenteval-python   # needs Node.js >= 20 on PATH
-```
-
-:::
-
-## 60-second demo (no API keys)
-
-```bash
-npx agenteval init --demo          # or: agenteval init --demo-python
-npx agenteval run --html report.html
-open report.html                   # one scenario is deliberately flaky - caught at 33%
-```
+[Try it with JavaScript or Python](./guide/getting-started) without API keys, or [replay four real browser agent attempts](./case-studies/25-percent-determinism).

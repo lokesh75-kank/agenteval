@@ -6,47 +6,44 @@
 [![PyPI](https://img.shields.io/pypi/v/agenteval-python.svg)](https://pypi.org/project/agenteval-python/)
 [![PyPI downloads](https://static.pepy.tech/badge/agenteval-python)](https://pepy.tech/project/agenteval-python)
 [![docs](https://img.shields.io/badge/docs-lokesh75--kank.github.io%2Fagenteval-blue)](https://lokesh75-kank.github.io/agenteval/)
-
-**Documentation: [lokesh75-kank.github.io/agenteval](https://lokesh75-kank.github.io/agenteval/)** - getting started, concepts, assertion and config references.
 [![license](https://img.shields.io/npm/l/agenteval-core.svg)](./LICENSE)
 
-**Reliability and audit-ready testing for LLM agents.** Wrap any agent, run each scenario N times, and get a determinism (flakiness) score, grounding checks, and a self-contained **audit-ready HTML report** your QA or compliance team can attach to records.
+**How often does your agent get the same task right?** AgentEval runs a scenario several times, checks the agent’s answers, tool calls and citations, and reports how many attempts passed. Use the CLI to catch regressions in CI or replay traces you already have.
 
-Your agent can pass a demo 10 times and still be flaky in production. In [a real case study](./case-studies/web-agent-property-tax/), an autonomous web agent given the *same task four times* succeeded once - **25% determinism**. A single hand-check would have called it working. AgentEval exists to catch exactly that.
+[Getting started](https://lokesh75-kank.github.io/agenteval/guide/getting-started) · [Python](#python) · [30-second video](./launch/demo.mp4) · [Sample HTML report](./launch/demo-report.html) · [Coding agent evaluation preview](./docs/guide/coding-agents.md)
 
-![AgentEval audit report: verdict banner, determinism scores, and a flaky scenario caught at 33%](./docs/assets/report-screenshot.png)
+## Try the demo without API keys
 
-> Status: v0.3, on [npm](https://www.npmjs.com/package/agenteval-core) (engine) and [PyPI](https://pypi.org/project/agenteval-python/) (Python bridge). AgentEval grew out of the evaluation layer of **Deminn**, a multi-agent system for regulated quality and compliance workflows (CAPA, FDA/ISO), generalized to evaluate any LLM agent.
-
----
-
-## 60-second demo (no API keys)
+Use Node.js 20 or later with npm and npx. Run these commands in a new directory.
 
 ```bash
-mkdir agenteval-demo && cd agenteval-demo && npm init -y && npm i agenteval-core
-npx agenteval init --demo          # scaffolds a working mock agent - one scenario deliberately flaky
-npx agenteval run --html report.html
-open report.html                   # the audit report, with the flaky scenario caught at 33%
+mkdir agenteval-demo
+cd agenteval-demo
+npm init -y
+npm install agenteval-core
+npx agenteval init --demo
+npx agenteval run --html report.html --json report.json
 ```
 
-That's the full loop: scenarios → N runs each → determinism score → audit report. Then swap the mock adapter in `agenteval.config.mjs` for your real agent.
+**Expect exit code 1.** The mock support agent records a knowledge base lookup on all three cancellation attempts. Only one answer tells the customer where to cancel their subscription. Open `report.html` in a browser to see the failed check. The JSON file contains all three answers.
 
-## How it compares
+| Scenario | Attempts passed | Verdict |
+|---|---:|---|
+| Cancel a subscription | 1/3 | Fail |
+| Decline an unrelated request | 3/3 | Pass |
+| Explain the refund policy | 3/3 | Pass |
 
-Most eval tools score *answer accuracy*. AgentEval is the **reliability and audit-evidence layer** - it measures whether the same agent gives the same (correct, cited) behavior every time, and produces a report a reviewer can file. Use it *alongside* accuracy-focused tools, not instead of them.
+AgentEval calls the fraction of passing attempts **determinism**. By default, a scenario needs two of three runs to pass. The wording can vary as long as every required check passes.
 
-|  | AgentEval | DeepEval / Ragas | promptfoo | LangSmith / Arize Phoenix |
-|---|---|---|---|---|
-| Primary question | "Is this agent *consistently* correct, and can I prove it?" | "Is this answer correct?" (metrics, LLM-judge) | "Which prompt/model config is better?" | "What did my agent do in production?" (observability) |
-| Determinism / flakiness score (same input, N runs) | ✅ first-class | - | partial (`repeat`) | - |
-| Citation grounding (claims cited, citations resolve, quotes verbatim) | ✅ first-class | RAG-context metrics | - | - |
-| Audit-ready report (self-contained HTML, attachable to records) | ✅ first-class | - | web viewer | dashboards |
-| Regression gate for CI (`check` vs baseline) | ✅ | ✅ | ✅ | partial |
-| Evaluate existing traces (OpenTelemetry, LangSmith) | ✅ | - | - | native |
-| MCP server (callable by coding agents) | ✅ | - | - | - |
-| Language | TypeScript + Python bridge | Python | Node/CLI | platform |
+![AgentEval v0.3.2 report showing one of three cancellation attempts passed](./docs/assets/report-screenshot.png)
 
-If you need battle-tested accuracy metrics and a big integration catalog, DeepEval and promptfoo are excellent - this table is about *fit*, not better/worse. AgentEval is the one to reach for when the question is "will this agent behave the same way tomorrow, and can I show an auditor the evidence?"
+### Try it with a coding assistant
+
+Paste this into Codex, Claude Code or Cursor in the disposable demo directory.
+
+> Read the generated cancellation scenario and the three recorded answers in report.json. Explain which check failed. Fix the mock agent so each answer gives the customer the correct navigation steps. Keep the assertions and pass threshold unchanged. Rerun the suite and compare the before and after pass counts.
+
+To test your own agent, replace the demo adapter and examples with [one scenario from your project](https://lokesh75-kank.github.io/agenteval/guide/getting-started#wrap-your-own-agent). To score previous runs, [replay recorded traces](#ingest-existing-traces). Review reports before sharing them, especially JSON files with raw traces.
 
 ## Install
 
@@ -112,7 +109,7 @@ writeFileSync('report.html', renderHtml(report));
 [FAIL] Summary: 1/2 scenarios passed | overall determinism 80.0%
 ```
 
-A fully runnable version of this lives in [`examples/basic-agent/`](./examples/basic-agent/).
+The two-row scorecard above is illustrative. A runnable example lives in [`examples/basic-agent/`](./examples/basic-agent/).
 
 ## CLI
 
@@ -131,7 +128,15 @@ The CLI loads `agenteval.config.mjs` (or a declarative `agenteval.config.yaml` -
 
 ## Python
 
-Your agent doesn't have to be JavaScript. `pip install agenteval-python` gives Python users the same CLI plus a ~10-line integration - the engine runs the agent as a subprocess (JSON in on stdin, an `AgentTrace` out on stdout):
+For a Python project, install `agenteval-python` in an active Python 3.9+ virtual environment with `python3` on PATH. The bridge needs Node.js 20+ and npx. It downloads a pinned engine on first use. Try the same demo in a separate, empty directory.
+
+```bash
+python -m pip install agenteval-python
+agenteval init --demo-python
+agenteval run --html report.html --json report.json
+```
+
+Expect exit code 1 and one passing cancellation attempt out of three. To integrate a real agent, replace the demo files with a decorated Python function and a YAML config.
 
 ```python
 # my_agent.py
@@ -156,12 +161,6 @@ adapter:
   args: [my_agent.py]
 scenarios: ./scenarios
 runs: 3
-```
-
-```bash
-pip install agenteval-python   # requires Node.js >= 20 on PATH (the engine)
-agenteval init --demo-python   # working Python demo, no API keys
-agenteval run --html report.html
 ```
 
 Or skip running the agent entirely: dump traces you already collect with `agenteval.write_traces(...)` and score them with `agenteval eval --traces traces.json ./scenarios` (`--format otel | langsmith` for OpenTelemetry / LangSmith exports). See [`python/README.md`](./python/README.md).
@@ -215,20 +214,20 @@ Adapters exist for **OpenTelemetry GenAI** spans and **LangSmith** runs. Want an
 
 ## MCP server
 
-Expose AgentEval to coding agents (Claude, Codex, Cursor) as callable tools - `evaluate_agent`, `check_grounding`, `get_report`:
+Install the optional SDK alongside the engine to expose `evaluate_agent`, `check_grounding` and `get_report` to an MCP client. The server communicates over standard input and output.
 
 ```bash
-npx agenteval-mcp   # or run dist/mcp/server.js
+npm install agenteval-core @modelcontextprotocol/sdk
+node node_modules/agenteval-core/dist/mcp/server.js
 ```
+
+For `agenteval-core@0.3.2`, use the direct server path above. Configure your client to launch `node` with the absolute path to the server as its argument. A caller supplies the trace or report. A recorded command alone does not establish that it succeeded.
 
 See [AGENTS.md](./AGENTS.md) for the canonical integration pattern (written for AI coding agents).
 
 ## Case study
 
-[**A real autonomous web agent at 25% determinism**](./case-studies/web-agent-property-tax/) - AgentEval
-evaluating four real recorded runs of an autonomous browser agent on the same task; it succeeded only
-1 of 4 times, with three distinct failure modes. Reproducible: `npx tsx case-studies/web-agent-property-tax/evaluate.ts`.
-Full writeup: [Your agent passed the demo. Would it pass it again?](./docs/case-studies/25-percent-determinism.md)
+[One receipt, four attempts, three prompts](./case-studies/web-agent-property-tax/) examines an autonomous browser agent’s recorded runs. One attempt passed the checks. It was the only one given a payment identifier. The [writeup](./docs/case-studies/25-percent-determinism.md) explains how to interpret the result and reproduce it offline.
 
 ## Benchmark
 
@@ -253,6 +252,8 @@ participation is covered by the [Code of Conduct](./CODE_OF_CONDUCT.md).
 
 Releases ship from CI via trusted publishing on both registries: see the
 [CHANGELOG](./CHANGELOG.md) and [GitHub Releases](https://github.com/lokesh75-kank/agenteval/releases).
+
+AgentEval grew out of the evaluation layer of Deminn, a multi-agent system for regulated quality and compliance workflows.
 
 ## License
 

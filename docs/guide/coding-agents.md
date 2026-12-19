@@ -1,0 +1,94 @@
+# Evaluate a coding assistant
+
+This preview adds hooks and a command-line runner for Codex and Claude Code. It is available from this branch. The published 0.3.2 CLI predates these commands. Start with the [support demo](./getting-started) if you want to try AgentEval without signing into an assistant.
+
+## See a real failure, then verify a fix
+
+Use Node 20+, Git and pnpm on macOS or Linux. In a checkout of this branch, run the following commands from the repo root. The disposable exercise contains a function that returns 1 and a test that expects 42.
+
+```sh
+pnpm install --frozen-lockfile
+pnpm build
+AE="$PWD/dist/cli/index.js"
+demo="$(mktemp -d)"
+cp examples/coding-agent/* "$demo/"
+cd "$demo"
+git init -q
+node "$AE" verify --html before.html
+```
+
+Expect exit 1 with one failed test. Use a signed-in assistant for the next step. A live run sends the task and project context to that provider and may incur charges. Choose either command, or run both to compare.
+
+```sh
+node "$AE" code codex --task "Edit only value.cjs to return 42" --html codex.html
+node "$AE" code claude --task "Edit only value.cjs to return 42" --html claude.html
+```
+
+AgentEval starts each trial in a new copy of the Git working files. It checks the final code itself, then discards that copy. The original function still returns 1. Open the HTML files in a browser and compare the observed edit count with the independent test result. A passing check establishes only what the test covers.
+
+| Command | Which files it checks | What happens to edits |
+|---|---|---|
+| `verify` | Your current working files, including local changes | Runs checks in place |
+| `code codex` or `code claude` | Final files in a disposable copy | Deletes the copy after verification |
+| `status` | Latest observed hook turn in this project | Reads the advisory summary |
+
+Set `--runs 3` for three separate model calls. The default is one. Keep the source directory unchanged across trials. Use `--json summary.json` for the structured coding summary. Standard `run` and `eval` JSON reports contain full agent traces and have different privacy properties.
+
+## Observe everyday work
+
+Use an installation that will stay at the same path. From the project root, install hooks for `codex`, `claude`, or `both`.
+
+```sh
+node "$AE" hooks install both
+node "$AE" status
+node "$AE" status --json
+```
+
+Review the commands in `.codex/hooks.json` and `.claude/settings.local.json`. They include local absolute paths, so keep these settings private and reinstall after moving the CLI. Follow the client's trust prompts and restart the session. [Codex](https://developers.openai.com/codex/hooks/) may require review in `/hooks`. [Claude Code](https://code.claude.com/docs/en/hooks) requires a trusted workspace. Managed settings can prevent capture.
+
+Ask the assistant to run a test, then check `status` again. Hooks observe a main turn without launching a test or blocking the assistant. A failed command can be reported directly. A recognized command alone cannot prove success, so use `verify` for the final verdict. Shell pipelines, wrappers, background tools and arbitrary shell edits may not be recognized. A missing turn ID or disabled hook can leave the previous summary in place.
+
+```sh
+node "$AE" hooks remove both
+node "$AE" hooks clear
+```
+
+Removal preserves unrelated handlers. Clear deletes this project's local hook records, armed capture requests and managed details.
+
+## Set the verification policy
+
+Review the policy and repository before running any checks. AgentEval executes commands and project code with your account's permissions. A temporary copy is a way to keep the original files unchanged. It provides no security boundary. Run unfamiliar projects in an isolated environment with no credentials. Never run a live assistant on untrusted PRs with repository secrets.
+
+Create `agenteval.coding.yaml` or pass `--config <path>`. This example is complete for the exercise above.
+
+```yaml
+timeoutMs: 120000
+protect: [check.mjs, agenteval.coding.yaml]
+checks:
+  - id: answer
+    kind: tap
+    command: node
+    args: [--test, --test-reporter=tap, check.mjs]
+  - id: syntax
+    kind: command
+    command: node
+    args: [--check, value.cjs]
+    advisory: true
+```
+
+- Choose public check IDs made of letters, digits, underscores and hyphens. IDs appear in reports. Provide each argument separately. AgentEval never selects commands from a recorded event.
+- `tap` reads Node's TAP totals. `vitest` expects the test runner's JSON on stdout, for example `node node_modules/vitest/vitest.mjs run --reporter=json`. A `command` check uses only the exit code, which suits lint and type checks.
+- Each command has a five-minute default timeout. An optional top-level `prepare: [npm, ci, --ignore-scripts]` runs once per disposable copy before the assistant. Use a project-appropriate installer. Git-ignored dependencies are absent in the copy.
+- Git lists tracked and nonignored untracked files. Use a clean project with regular files. Symlinks and submodules are unsupported. Review untracked files for sensitive content. The disposable project starts with a new Git index and no commit history.
+- Protect the policy, tests and any other files that must remain unchanged. AgentEval checks protected file contents and checks whether Git-visible files changed during verification. Ignored files are outside that check. Keep generated coverage and build outputs ignored.
+- All checks are required unless explicitly marked advisory. An empty policy or a policy without required checks is invalid. An advisory failure stays visible. A required failure blocks CI, as do stale evidence, missing results, zero tests and interrupted attempts. The existing suite threshold and baseline commands are unchanged.
+
+## Local records and detailed capture
+
+Outside CI, AgentEval stores sanitized CLI summaries and hook records under the user's `~/.agenteval/hooks` directory, or the directory selected by `AGENTEVAL_HOME`. Standard coding summaries contain counts, check IDs, reason codes and timings. Keep the storage root outside version control. Use `--html` or `--json` to export a managed report. The local records remain until you run `hooks clear`.
+
+Detailed capture can contain prompts, file contents and secrets. For debugging, `hooks capture-next claude` or `hooks capture-next codex` arms one turn starting within ten minutes. For a managed invocation, add `--details` to retain its provider events locally. These options are disabled when CI is set. Delete details after use. Your assistant's own history and provider settings are separate.
+
+## GitHub Actions
+
+The [example workflow](https://github.com/lokesh75-kank/agenteval/blob/codex/coding-evaluations/.github/workflows/coding-evaluation.yml) uses `verify` without assistant credentials. It writes a job summary and retains only the sanitized HTML artifact for seven days, including on a failed verification. Set the job as a required status check in branch protection if you want to prevent merges when it fails.

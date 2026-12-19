@@ -1,0 +1,12 @@
+# Trusted policy for this repository's coding evaluation checks.
+# Run from the Git root after installing dependencies.
+timeoutMs: 120000
+checks:
+  - id: coding-tests
+    kind: vitest
+    command: node
+    args: [node_modules/vitest/vitest.mjs, run, src/coding, --reporter=json]
+  - id: types
+    kind: command
+    command: node
+    args: [node_modules/typescript/bin/tsc, --noEmit]

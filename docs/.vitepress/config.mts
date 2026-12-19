@@ -17,6 +17,7 @@ export default defineConfig({
         text: 'Guide',
         items: [
           { text: 'Getting started', link: '/guide/getting-started' },
+          { text: 'Coding agents (preview)', link: '/guide/coding-agents' },
           { text: 'Core concepts', link: '/guide/concepts' },
         ],
       },
@@ -31,7 +32,7 @@ export default defineConfig({
         text: 'Case studies',
         items: [
           {
-            text: 'A web agent at 25% determinism',
+            text: 'Four web agent attempts',
             link: '/case-studies/25-percent-determinism',
           },
         ],

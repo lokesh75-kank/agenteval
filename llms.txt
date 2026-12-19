@@ -51,5 +51,5 @@ tool_called, tool_not_called, tool_input_contains_one_of, text_contains, text_co
 - README.md - human quickstart and full feature tour.
 - AGENTS.md - canonical integration patterns for AI coding agents (JS, Python, subprocess, traces).
 - python/README.md - Python bridge (PyPI: agenteval-python).
-- docs/case-studies/25-percent-determinism.md - writeup: a real web agent at 25% determinism (1/4 runs on the identical task).
+- docs/case-studies/25-percent-determinism.md - writeup: one pass in four recorded web agent attempts using three different prompts.
 - bench/regulated/ - starter benchmark from public-domain US regulatory text (eCFR/FDA).

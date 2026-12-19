@@ -16,6 +16,7 @@ import { pathToFileURL } from 'node:url';
 import { Command } from 'commander';
 import { parse as parseYaml } from 'yaml';
 
+import { registerCoding } from '../coding/commands.js';
 import type { AgentAdapter, AgentTrace } from '../core/trace.js';
 import type { Scenario, SuiteReport } from '../core/types.js';
 import type { RunOptions } from '../core/runner.js';
@@ -527,6 +528,7 @@ asserts:
     patterns: ["guarantee", "100% accurate"]
 `;
 
+registerCoding(program);
 program.parseAsync(process.argv).catch((err: unknown) => {
   process.stderr.write(`agenteval: ${err instanceof Error ? err.message : String(err)}\n`);
   process.exitCode = 1;

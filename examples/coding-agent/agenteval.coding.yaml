@@ -1,0 +1,7 @@
+# Copy these three files into a new Git repository before running the demo.
+protect: [check.mjs, agenteval.coding.yaml]
+checks:
+  - id: answer
+    kind: tap
+    command: node
+    args: [--test, --test-reporter=tap, check.mjs]
