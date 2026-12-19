@@ -40,7 +40,9 @@ export function execute(argv: string[], cwd: string, timeoutMs: number, runId: s
       }
     });
     child.once('error', () => { problem = 'unavailable'; });
-    child.once('close', code => {
+    child.once('close', (code, signal) => {
+      if (!problem && (signal === 'SIGINT' || signal === 'SIGTERM' || code === 130))
+        problem = 'interrupted';
       clearTimeout(timer);
       process.off('SIGINT', interrupt);
       process.off('SIGTERM', interrupt);

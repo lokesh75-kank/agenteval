@@ -16,22 +16,26 @@ function checkText(c: Result) {
   return c.id + ' · ' + (c.advisory ? 'advisory' : 'required') + ' · ' + c.reason + counts;
 }
 
+function count(n: number, label: string) {
+  return n + ' ' + label + (n === 1 ? '' : 's');
+}
+
 function observed(a: Attempt) {
   const o = a.observations;
-  return o ? 'Observed ' + o.testCommands + ' test commands, ' + o.edits +
-    ' edit calls, ' + o.toolFailures + ' failed tools' : 'Independent verification';
+  return o ? 'Observed ' + [count(o.testCommands, 'test command'), count(o.edits, 'edit call'),
+    count(o.toolFailures, 'failed tool call')].join(', ') : 'Independent verification';
 }
 
 const next = {
-  passed: 'All required checks passed. Review advisory warnings separately.',
+  passed: 'All required checks passed.',
   failed: 'Fix failed checks and verify the final files again.',
   unverified: 'Check the missing evidence and rerun verification.',
 };
 
 export function terminal(report: Report) {
   return [
-    'AgentEval · ' + report.verdict.toUpperCase() + ' · ' + report.passing + '/' + report.expected +
-      ' attempts passed · ' + report.warnings + ' warnings',
+    'AgentEval · ' + report.verdict.toUpperCase() + ' · ' + report.passing + '/' +
+      count(report.expected, 'attempt') + ' passed · ' + count(report.warnings, 'warning'),
     ...report.attempts.flatMap((a, i) => [
       '#' + (i + 1) + ' ' + a.provider + ' · ' + a.durationMs + ' ms · ' + observed(a),
       ...a.checks.map(c => '  ' + c.outcome.toUpperCase() + ' · ' + checkText(c)),
@@ -55,8 +59,8 @@ strong{font:700 13px ui-monospace,monospace;padding:4px 7px;border-radius:4px;ma
 .passed{color:#075d4c;background:#dbf7ed}.failed{color:#902634;background:#ffe5e9}
 .unverified{color:#714709;background:#fff0cb} small{color:#506574}
 </style></head><body><main><header>AGENTEVAL / CODING VERIFICATION</header>
-<h1>${report.passing} of ${report.expected} attempts passed</h1>
-${badge(report.verdict)} ${next[report.verdict]}<p><small>${report.generatedAt} · ${report.warnings} advisory warnings</small></p>
+<h1>${report.passing} of ${count(report.expected, 'attempt')} passed</h1>
+${badge(report.verdict)} ${next[report.verdict]}<p><small>${report.generatedAt} · ${count(report.warnings, 'advisory warning')}</small></p>
 ${report.attempts.map((a,i) => `<section><h2>#${i+1} · ${escape(a.provider)} · ${a.durationMs} ms ${badge(a.outcome)}</h2>
 <p>${escape(observed(a))}</p>
 ${a.checks.map(c => '<div class="row">' + badge(c.outcome) + escape(checkText(c)) + '</div>').join('')}</section>`).join('')}

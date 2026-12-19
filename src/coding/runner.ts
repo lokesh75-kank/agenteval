@@ -45,6 +45,7 @@ export async function runAttempt(root: string, policy: Policy, task?: Task): Pro
     if (task) {
       if (policy.prepare) {
         const prepared = await execute(policy.prepare, dir, policy.timeoutMs, run);
+        if (prepared.problem === 'interrupted') return finish('interrupted');
         if (prepared.problem || prepared.code !== 0) return finish('preparation-failed');
       }
       const collector = new EventCollector(task.provider);
@@ -62,6 +63,7 @@ export async function runAttempt(root: string, policy: Policy, task?: Task): Pro
         } catch { invalid = true; }
       }, task.prompt);
       observations = collector.summary();
+      if (observations.interrupted) return finish('interrupted');
       if (result.problem) return finish(result.problem);
       if (result.code !== 0 || invalid || !observations.completed)
         return finish('incomplete-agent-run');

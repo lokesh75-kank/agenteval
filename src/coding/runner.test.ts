@@ -58,6 +58,22 @@ describe('coding evaluation', () => {
     expect(existsSync(join(root, 'local'))).toBe(false);
   });
 
+  it.each([
+    ['codex', `console.log('{"type":"turn.interrupted"}')`],
+    ['claude', 'process.exit(130)'],
+  ])('stops repeated %s calls after cancellation', (provider, body) => {
+    write('agenteval.coding.yaml', JSON.stringify({ checks: [tap] }));
+    assistant(provider as 'codex' | 'claude', body);
+    const file = join(root, 'report.json');
+    const result = spawnSync(process.execPath, ['--import', createRequire(import.meta.url).resolve('tsx'),
+      resolve('src/cli/index.ts'), 'code', provider, '--task', secret, '--runs', '3', '--json', file],
+    { cwd: project, encoding: 'utf8' });
+    expect(result.status).toBe(1);
+    expect(JSON.parse(readFileSync(file, 'utf8'))).toMatchObject({
+      verdict: 'unverified', expected: 3, attempts: [{ checks: [{ reason: 'interrupted' }] }],
+    });
+  });
+
   it('catches changed protected tests even when the assistant reports success', async () => {
     assistant('codex', `require('fs').writeFileSync('check.cjs',''); console.log('{"type":"turn.completed"}')`);
     const r = await runAttempt(project, policy, { provider: 'codex', prompt: secret });
