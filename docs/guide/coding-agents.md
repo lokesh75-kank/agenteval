@@ -36,7 +36,7 @@ Set `--runs 3` for three separate model calls. The default is one. Keep the sour
 
 ## Observe everyday work
 
-Both assistants have passed the command-line exercise. Claude Code also reported a failing test through a live hook. The Codex project hook has automated test coverage, but its live check was blocked by workspace trust. Interactive interruption handling still needs live verification for both assistants.
+Interactive checks on December 19, 2026 used Codex CLI 0.178.0-alpha.5 and Claude Code 2.1.353 in separate trusted projects. Both recorded one test command per completed turn and recognized an interrupted turn. Claude Code flagged the failing test directly. Codex reported the test command as unverified on both runs. Neither client received a passing verdict from the hook alone. Run `verify` to check the final files.
 
 Use an installation that will stay at the same path. From the project root, install hooks for `codex`, `claude`, or `both`.
 
