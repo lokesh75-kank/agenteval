@@ -1,6 +1,6 @@
 # Evaluate a coding assistant
 
-This preview adds hooks and a command-line runner for Codex and Claude Code. Build it from the main branch of the [AgentEval repository](https://github.com/lokesh75-kank/agenteval). The published 0.3.2 CLI predates these commands. Start with the [support demo](./getting-started) if you want to try AgentEval without signing into an assistant.
+This preview adds hooks and a command-line runner for Codex and Claude Code. Install it with `npm install --save-dev agenteval-core@0.4.0` in a trusted Node.js project. Run `npx agenteval verify` after defining your checks. The exercise below uses the source checkout so you can copy the example. Start with the [support demo](./getting-started) if you want to try AgentEval without signing into an assistant.
 
 ## See a real failure, then verify a fix
 

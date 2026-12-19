@@ -4,7 +4,7 @@ Give your coding assistant a repeatable way to test an agent’s behavior. The *
 
 ## Add the project skill
 
-Review [SKILL.md](https://github.com/lokesh75-kank/agenteval/blob/main/skills/test-agent-reliability/SKILL.md) and the [skills CLI](https://github.com/vercel-labs/skills) before installation. Run from the project where you want to use it. Select project scope and the assistants you use.
+Review [SKILL.md](https://github.com/lokesh75-kank/agenteval/blob/main/skills/test-agent-reliability/SKILL.md) and the [skills CLI](https://github.com/vercel-labs/skills) before installation. Run from the project where you want to use it. The command below targets both assistants in the current project. Omit the flag for a client you do not use.
 
 ```sh
 npx skills add lokesh75-kank/agenteval --skill test-agent-reliability -a codex -a claude-code

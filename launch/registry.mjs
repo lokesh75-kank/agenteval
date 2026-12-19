@@ -5,7 +5,9 @@ const pkg = JSON.parse(readFileSync(new URL('../package.json', import.meta.url),
 const registry = {
   $schema: 'https://static.modelcontextprotocol.io/schemas/2025-12-11/server.schema.json',
   name: pkg.mcpName,
-  description: 'Check agent traces, identify uncited claims and render AgentEval reports.',
+  title: 'AgentEval',
+  description: 'Test LLM agent traces, check tool calls and citations, and render HTML evaluation reports.',
+  websiteUrl: 'https://lokesh75-kank.github.io/agenteval/',
   repository: { url: pkg.homepage.split('#')[0], source: 'github' },
   version: pkg.version,
   packages: [{
@@ -14,9 +16,12 @@ const registry = {
     version: pkg.version,
     transport: { type: 'stdio' },
     runtimeHint: 'npx',
+    // Clients append identifier@version after runtime arguments. Consume
+    // that as an npx package, then explicitly select the MCP executable.
     runtimeArguments: [
+      { type: 'named', name: '--yes' },
       { type: 'named', name: '--package', value: '@modelcontextprotocol/sdk@1.32.3' },
-      { type: 'named', name: '--package', value: pkg.name + '@' + pkg.version },
+      { type: 'named', name: '--package' },
     ],
     packageArguments: [{ type: 'positional', value: 'agenteval-mcp' }],
   }],

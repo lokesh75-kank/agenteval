@@ -12,6 +12,16 @@
 
 [Interactive demo](https://lokesh75-kank.github.io/agenteval/guide/demo.html) · [Getting started](https://lokesh75-kank.github.io/agenteval/guide/getting-started) · [Python](#python) · [30-second video](https://github.com/lokesh75-kank/agenteval/blob/main/launch/demo.mp4) · [Sample HTML report](https://github.com/lokesh75-kank/agenteval/blob/main/launch/demo-report.html) · [Coding agent evaluation preview](https://lokesh75-kank.github.io/agenteval/guide/coding-agents.html)
 
+## Use AgentEval with a coding assistant
+
+[Install the project skill](https://lokesh75-kank.github.io/agenteval/guide/agent-skill.html) to help Codex or Claude Code replay saved traces and test an LLM agent. The npm package is `agenteval-core`. Review the [skill instructions](./skills/test-agent-reliability/SKILL.md) before installing in your project.
+
+```sh
+npx skills add lokesh75-kank/agenteval --skill test-agent-reliability -a codex -a claude-code
+```
+
+Ask your assistant to check the tool calls and final answers in your saved traces without calling a model. For independent checks on changes made by the coding assistant itself, use the [coding verification preview](https://lokesh75-kank.github.io/agenteval/guide/coding-agents.html).
+
 ## Try the demo without API keys
 
 Use Node.js 20 or later with npm and npx. Run these commands in a new directory.
@@ -230,6 +240,12 @@ For one run, wrap its streamed updates in an outer array. Include the user messa
 recorded messages so the replay can match it to a scenario.
 
 ## MCP server
+
+For an MCP client with Node.js 20 or newer, use this command and arguments to start the published server over stdio. The explicit executable selects the MCP server from the two commands included in the package.
+
+```sh
+npx --yes --package @modelcontextprotocol/sdk@1.32.3 --package agenteval-core@0.4.0 agenteval-mcp
+```
 
 Install the optional SDK alongside the engine to expose `evaluate_agent`, `check_grounding` and `get_report` to an MCP client. The server communicates over standard input and output.
 
