@@ -421,3 +421,29 @@ describe('LangGraph regression cases', () => {
     expect(langgraphToTrace(raw).toolCalls).toEqual([]);
   });
 });
+
+describe('LangGraph roles and snapshots', () => {
+  it('ignores a chain envelope with text after a serialized model answer', () => {
+    const trace = langgraphToTrace([
+      { type: 'constructor', id: ['langchain', 'AIMessageChunk'], kwargs: { content: 'answer' } },
+      { type: 'chain', content: 'internal' },
+    ]);
+    expect(trace).toMatchObject({ finalText: 'answer', iterations: 1 });
+  });
+
+  it('deduplicates equivalent messages with reordered keys', () => {
+    const trace = langgraphToTrace({ checkpoints: [
+      { messages: [{ type: 'ai', content: 'hi' }] },
+      { messages: [{ content: 'hi', type: 'ai' }] },
+    ] });
+    expect(trace.iterations).toBe(1);
+  });
+
+  it('does not stringify circular checkpoint messages or recurse into cyclic content', () => {
+    const content: Record<string, unknown> = {};
+    content.kwargs = { content };
+    const msg = { type: 'ai', content };
+    const trace = langgraphToTrace({ checkpoints: [{ messages: [msg] }, { messages: [msg] }] });
+    expect(trace).toMatchObject({ iterations: 1, finalText: '' });
+  });
+});
