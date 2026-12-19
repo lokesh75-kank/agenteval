@@ -16,6 +16,7 @@ import { pathToFileURL } from 'node:url';
 import { Command } from 'commander';
 import { parse as parseYaml } from 'yaml';
 
+import { registerCoding } from '../coding/commands.js';
 import type { AgentAdapter, AgentTrace } from '../core/trace.js';
 import type { Scenario, SuiteReport } from '../core/types.js';
 import type { RunOptions } from '../core/runner.js';
@@ -25,7 +26,6 @@ import { renderConsole, renderJson, renderHtml } from '../report/index.js';
 import { commandAdapter, isCommandSpec, type CommandAdapterSpec } from '../adapters/command.js';
 import { replayAdapter, replayRunCount } from '../adapters/replay.js';
 import { otelToTrace, langsmithToTrace } from '../ingest/index.js';
-import { registerCoding } from '../coding/commands.js';
 import { VERSION } from '../version.js';
 
 interface AgentEvalConfig extends RunOptions {
