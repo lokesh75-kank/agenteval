@@ -117,7 +117,9 @@ Run and **exit 1 on regression** vs the baseline - wire this into CI.
 | `-b, --baseline <file>` | Baseline file (default `agenteval.baseline.json`) |
 | `--tolerance <n>` | Allowed determinism drop before failing (default `0`) |
 
-A regression is: a scenario that passed now fails, or its determinism dropped by more than the tolerance.
+The check fails when a baseline scenario is missing, a passing scenario now fails, or its determinism drops by more than the tolerance. New scenarios have no previous result to compare. Use a tolerance between 0 and 1. For example, a change from 80% to 70% is allowed at `--tolerance 0.1` if the scenario still passes.
+
+Every CLI evaluation requires at least one scenario and unique scenario IDs. If you intentionally remove a scenario, review the change and refresh the baseline.
 
 ### `agenteval eval`
 
@@ -126,11 +128,11 @@ Score **pre-recorded traces** - no agent run. Each scenario replays as many runs
 | Flag | Effect |
 |---|---|
 | `-t, --traces <file>` | JSON traces file (required) |
-| `-f, --format <format>` | `traces` (an `AgentTrace[]`, default) \| `otel` \| `langsmith` |
+| `-f, --format <format>` | `traces` (an `AgentTrace[]`, default) \| `otel` \| `langsmith` \| `langgraph` |
 | `-c, --config <file>` | For scenarios/threshold/grounding context only |
 | `--json` / `--html <file>` | Reports, as in `run` |
 
-Traces file shapes: a JSON array (or `{ "traces": [...] }`). For `otel`, each element is one run's span array; for `langsmith`, one run tree - both are mapped through the ingest layer. From Python, `agenteval.write_traces(traces, path)` produces the native format.
+Traces file shapes: a JSON array (or `{ "traces": [...] }`). For `otel`, each element is one run's span array; for `langsmith`, one run tree - both are mapped through the ingest layer. For `langgraph`, each element is one run’s update array or checkpoint envelope. Wrap a single run’s updates in an outer array; do not treat each update as a separate run. From Python, `agenteval.write_traces(traces, path)` produces the native format.
 
 ## Python CLI
 

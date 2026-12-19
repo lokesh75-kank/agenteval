@@ -90,6 +90,8 @@ export interface ScenarioResult {
 export interface ScenarioRunSummary {
   scenarioId: string;
   totalRuns: number;
+  /** Actual replay samples. Zero when the only run reports a missing trace. */
+  recordedRuns?: number;
   passingRuns: number;
   /** passingRuns / totalRuns - the flakiness signal (1.0 = fully deterministic). */
   determinism: number;
@@ -113,6 +115,8 @@ export interface SuiteReport {
   passingScenarios: number;
   /** Resolved config, recorded so a report is auditable without the invocation. */
   config?: SuiteConfig;
+  /** Replay uses recorded sample counts from each scenario's totalRuns. */
+  replayConfig?: { passThreshold: number };
   scenarios: ScenarioRunSummary[];
 }
 
