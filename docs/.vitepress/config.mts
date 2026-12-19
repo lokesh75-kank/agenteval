@@ -16,6 +16,7 @@ export default defineConfig({
       {
         text: 'Guide',
         items: [
+          { text: 'Interactive demo', link: '/guide/demo' },
           { text: 'Getting started', link: '/guide/getting-started' },
           { text: 'Coding agents (preview)', link: '/guide/coding-agents' },
           { text: 'Core concepts', link: '/guide/concepts' },

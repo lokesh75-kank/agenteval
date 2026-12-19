@@ -7,7 +7,10 @@ hero:
   tagline: Run a task several times. Check the answers, tool calls and citations. See which attempts passed and why.
   actions:
     - theme: brand
-      text: Try the demo
+      text: Try it in your browser
+      link: /guide/demo
+    - theme: alt
+      text: Install locally
       link: /guide/getting-started
     - theme: alt
       text: Coding agents (preview)

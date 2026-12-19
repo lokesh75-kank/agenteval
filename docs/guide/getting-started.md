@@ -2,6 +2,8 @@
 
 Start with one support request. When a customer asks how to cancel, the agent should look up the policy and direct them to **Settings > Billing**. The demo rotates through three answers, only one of which gives those instructions.
 
+[Try fixing the two replies in your browser](./demo) or run the full suite locally below.
+
 ## Try the demo without API keys
 
 Use **Node.js 20+**, npm and npx for either path. For Python, activate a Python 3.9+ virtual environment and confirm that `python3` runs that interpreter. The bridge uses npx to fetch a pinned engine on first use. Both installations need internet access. Each demo uses a local mock agent.

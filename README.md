@@ -10,7 +10,7 @@
 
 **How often does your agent get the same task right?** AgentEval runs a scenario several times, checks the agent’s answers, tool calls and citations, and reports how many attempts passed. Use the CLI to catch regressions in CI or replay traces you already have.
 
-[Getting started](https://lokesh75-kank.github.io/agenteval/guide/getting-started) · [Python](#python) · [30-second video](./launch/demo.mp4) · [Sample HTML report](./launch/demo-report.html) · [Coding agent evaluation preview](./docs/guide/coding-agents.md)
+[Interactive demo](https://lokesh75-kank.github.io/agenteval/guide/demo.html) · [Getting started](https://lokesh75-kank.github.io/agenteval/guide/getting-started) · [Python](#python) · [30-second video](./launch/demo.mp4) · [Sample HTML report](./launch/demo-report.html) · [Coding agent evaluation preview](./docs/guide/coding-agents.md)
 
 ## Try the demo without API keys
 
