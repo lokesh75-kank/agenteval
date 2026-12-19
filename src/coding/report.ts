@@ -1,0 +1,65 @@
+import type { Attempt } from './runner.js';
+import type { Result } from './checks.js';
+
+// Deliberately separate from SuiteReport: no provider payloads or policy arguments.
+export function summarize(attempts: Attempt[], expected: number) {
+  const passing = attempts.filter(a => a.outcome === 'passed').length;
+  const verdict: Result['outcome'] = attempts.some(a => a.outcome === 'failed') ? 'failed'
+    : expected > 0 && attempts.length === expected && passing === expected ? 'passed' : 'unverified';
+  const warnings = attempts.flatMap(a => a.checks).filter(c => c.advisory && c.outcome !== 'passed').length;
+  return { generatedAt: new Date().toISOString(), verdict, expected, passing, warnings, attempts };
+}
+type Report = ReturnType<typeof summarize>;
+
+function checkText(c: Result) {
+  const counts = c.passed === undefined ? '' : ' · ' + c.passed + ' passed, ' + c.failed + ' failed';
+  return c.id + ' · ' + (c.advisory ? 'advisory' : 'required') + ' · ' + c.reason + counts;
+}
+
+function observed(a: Attempt) {
+  const o = a.observations;
+  return o ? 'Observed ' + o.testCommands + ' test commands, ' + o.edits +
+    ' edit calls, ' + o.toolFailures + ' failed tools' : 'Independent verification';
+}
+
+const next = {
+  passed: 'All required checks passed. Review advisory warnings separately.',
+  failed: 'Fix failed checks and verify the final files again.',
+  unverified: 'Check the missing evidence and rerun verification.',
+};
+
+export function terminal(report: Report) {
+  return [
+    'AgentEval · ' + report.verdict.toUpperCase() + ' · ' + report.passing + '/' + report.expected +
+      ' attempts passed · ' + report.warnings + ' warnings',
+    ...report.attempts.flatMap((a, i) => [
+      '#' + (i + 1) + ' ' + a.provider + ' · ' + a.durationMs + ' ms · ' + observed(a),
+      ...a.checks.map(c => '  ' + c.outcome.toUpperCase() + ' · ' + checkText(c)),
+    ]),
+    next[report.verdict],
+  ].join('\n');
+}
+
+export function html(report: Report) {
+  const escape = (s: string) => s.replaceAll('&', '&amp;').replaceAll('<', '&lt;').replaceAll('>', '&gt;');
+  const badge = (value: Result['outcome']) => '<strong class="' + value + '">' + value.toUpperCase() + '</strong>';
+  return `<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>AgentEval · Coding verification</title><style>
+body{font:16px/1.6 system-ui;color:#152a38;margin:0;background:#f3f6f8}
+main{max-width:840px;margin:auto;padding:4vw} header{color:#486071;letter-spacing:.06em;font-size:14px}
+h1{font-size:clamp(24px,4vw,40px);letter-spacing:-.03em;line-height:1.15;margin:.5em 0}
+section{background:white;border:1px solid #d8e1e6;border-radius:12px;padding:20px;margin:18px 0}
+h2{font-size:19px;margin:0} .row{border-top:1px solid #e9eef0;padding:.65em 0;overflow-wrap:anywhere}
+strong{font:700 13px ui-monospace,monospace;padding:4px 7px;border-radius:4px;margin-right:6px;display:inline-block}
+.passed{color:#075d4c;background:#dbf7ed}.failed{color:#902634;background:#ffe5e9}
+.unverified{color:#714709;background:#fff0cb} small{color:#506574}
+</style></head><body><main><header>AGENTEVAL / CODING VERIFICATION</header>
+<h1>${report.passing} of ${report.expected} attempts passed</h1>
+${badge(report.verdict)} ${next[report.verdict]}<p><small>${report.generatedAt} · ${report.warnings} advisory warnings</small></p>
+${report.attempts.map((a,i) => `<section><h2>#${i+1} · ${escape(a.provider)} · ${a.durationMs} ms ${badge(a.outcome)}</h2>
+<p>${escape(observed(a))}</p>
+${a.checks.map(c => '<div class="row">' + badge(c.outcome) + escape(checkText(c)) + '</div>').join('')}</section>`).join('')}
+<small>Tool observations describe the assistant’s actions. Verification covers the configured checks on the final files.</small>
+</main></body></html>\n`;
+}

@@ -25,6 +25,8 @@ import type { Assertion, SuiteReport } from '../core/types.js';
 import { evaluateAssertions } from '../assertions/index.js';
 import { checkGrounding, GENERIC_PRESET, REGULATED_PRESET } from '../grounding/index.js';
 import { renderConsole, renderJson, renderHtml } from '../report/index.js';
+import { realpathSync } from 'node:fs';
+import { pathToFileURL } from 'node:url';
 import { VERSION } from '../version.js';
 
 const TOOLS = [
@@ -143,7 +145,7 @@ export async function createServer(): Promise<Server> {
       const results = evaluateAssertions(trace, asserts, {
         groundingConfig: presetFor(a.preset),
       });
-      const pass = results.every((r) => r.pass);
+      const pass = !trace.error && results.every((r) => r.pass);
       return textResult(JSON.stringify({ pass, assertions: results }, null, 2));
     }
 
@@ -194,8 +196,8 @@ if (isMain) {
 
 function pathToFileUrlSafe(p: string): string {
   try {
-    // Lazy to avoid an unconditional node:url import at module top for bundlers.
-    return new URL(`file://${p}`).href;
+    // npm exposes this executable through a .bin symlink.
+    return pathToFileURL(realpathSync(p)).href;
   } catch {
     return '';
   }

@@ -1,0 +1,114 @@
+// Only the project owner's explicit coding policy can select verification commands.
+// Provider events are evidence, never instructions to execute.
+import { readFileSync } from 'node:fs';
+import { parse } from 'yaml';
+
+export type Check = {
+  id: string;
+  command: string;
+  args: string[];
+  kind: 'vitest' | 'tap' | 'command';
+  advisory: boolean;
+};
+
+export type Policy = {
+  checks: Check[];
+  timeoutMs: number;
+  protect: string[];
+  prepare?: string[];
+};
+
+export type Outcome = 'passed' | 'failed' | 'unverified';
+export interface Result {
+  id: string;
+  advisory: boolean;
+  outcome: Outcome;
+  reason: string;
+  passed?: number;
+  failed?: number;
+}
+
+function strings(v: unknown): v is string[] {
+  return Array.isArray(v) && v.every(s => typeof s === 'string' && !s.includes('\0'));
+}
+
+export function readPolicy(file: string): Policy {
+  let data: Record<string, unknown>;
+  try {
+    data = parse(readFileSync(file, 'utf8'));
+  } catch {
+    throw new Error('Cannot read coding policy. Check the --config path and YAML syntax.');
+  }
+  if (!data || !Array.isArray(data.checks) || !data.checks.length ||
+      Object.keys(data).some(k => !['checks', 'timeoutMs', 'prepare', 'protect'].includes(k))) {
+    throw new Error('Expected a coding policy with a nonempty checks list.');
+  }
+  const ids = new Set<string>();
+  const checks = data.checks.map((entry, i): Check => {
+    if (!entry || typeof entry !== 'object' ||
+        Object.keys(entry).some(k => !['id', 'command', 'args', 'advisory', 'kind'].includes(k)) ||
+        typeof entry.id !== 'string' || !/^[a-zA-Z0-9_-]{1,48}$/.test(entry.id) || ids.has(entry.id) ||
+        typeof entry.command !== 'string' || !entry.command.trim() || entry.command.includes('\0') ||
+        (entry.args !== undefined && !strings(entry.args)) ||
+        (entry.advisory !== undefined && typeof entry.advisory !== 'boolean') ||
+        !['tap', 'vitest', 'command'].includes(entry.kind)) {
+      throw new Error(`Invalid or duplicate coding check at position ${i + 1}.`);
+    }
+    ids.add(entry.id);
+    return { id: entry.id, advisory: entry.advisory ?? false, kind: entry.kind,
+      command: entry.command, args: entry.args ?? [] };
+  });
+  if (checks.every(c => c.advisory)) throw new Error('Configure at least one required check.');
+  const { timeoutMs = 300000, protect = [], prepare } = data;
+  if (typeof timeoutMs !== 'number' || !Number.isSafeInteger(timeoutMs) || timeoutMs < 1 || timeoutMs > 2147483647)
+    throw new Error('Invalid timeoutMs.');
+  if (!strings(protect) || protect.some(p => !p || p.startsWith('/') || p.includes('\\') ||
+    p.includes(':') || p.split('/').some(s => !s || s === '.' || s === '..'))) {
+    throw new Error('protect must contain relative file names.');
+  }
+  if (prepare !== undefined && (!strings(prepare) || !prepare[0]?.trim())) throw new Error('Invalid prepare command.');
+  return { checks, timeoutMs, protect, prepare };
+}
+
+export interface ProcessResult {
+  code: number | null;
+  stdout: string;
+  problem?: 'timeout' | 'unavailable' | 'interrupted' | 'output-limit';
+}
+
+function counts(kind: Check['kind'], output: string) {
+  if (kind === 'vitest') {
+    try {
+      const r = JSON.parse(output);
+      if (typeof r.success !== 'boolean' || !Number.isSafeInteger(r.numTotalTests) ||
+          r.numPassedTests + r.numFailedTests > r.numTotalTests) return;
+      return { passed: r.numPassedTests, failed: r.numFailedTests, ok: r.success };
+    } catch { return; }
+  }
+  // Node's TAP totals exclude skipped/todo tests from the pass count.
+  const number = (key: string) => {
+    const hits = [...output.matchAll(new RegExp('^# ' + key + ' (\\d+)\\r?$', 'gm'))];
+    return hits.length === 1 ? Number(hits[0]![1]) : NaN;
+  };
+  const passed = number('pass'), failed = number('fail'), total = number('tests');
+  if (!Number.isSafeInteger(total) || passed + failed > total) return;
+  return { passed, failed, ok: number('cancelled') === 0 };
+}
+
+export function scoreCheck(check: Check, result: ProcessResult): Result {
+  const base = { id: check.id, advisory: check.advisory };
+  const { code, problem, stdout } = result;
+  if (problem || code === null) return { ...base, outcome: 'unverified', reason: problem ?? 'interrupted' };
+  if (check.kind === 'command') {
+    return code === 0 ? { ...base, outcome: 'passed', reason: 'command-succeeded' }
+      : { ...base, outcome: 'failed', reason: 'command-failed' };
+  }
+  const metrics = counts(check.kind, stdout);
+  if (!metrics || ![metrics.passed, metrics.failed].every(n => Number.isSafeInteger(n) && n >= 0))
+    return { ...base, outcome: 'unverified', reason: 'invalid-test-report' };
+  const { passed, failed } = metrics;
+  if (!passed && !failed) return { ...base, outcome: 'unverified', reason: 'no-tests' };
+  if (failed || code !== 0 || !metrics.ok)
+    return { ...base, passed, failed, outcome: 'failed', reason: 'suite-failed' };
+  return { ...base, passed, failed, outcome: 'passed', reason: 'suite-passed' };
+}

@@ -25,6 +25,7 @@ import { renderConsole, renderJson, renderHtml } from '../report/index.js';
 import { commandAdapter, isCommandSpec, type CommandAdapterSpec } from '../adapters/command.js';
 import { replayAdapter, replayRunCount } from '../adapters/replay.js';
 import { otelToTrace, langsmithToTrace } from '../ingest/index.js';
+import { registerCoding } from '../coding/commands.js';
 import { VERSION } from '../version.js';
 
 interface AgentEvalConfig extends RunOptions {
@@ -527,6 +528,7 @@ asserts:
     patterns: ["guarantee", "100% accurate"]
 `;
 
+registerCoding(program);
 program.parseAsync(process.argv).catch((err: unknown) => {
   process.stderr.write(`agenteval: ${err instanceof Error ? err.message : String(err)}\n`);
   process.exitCode = 1;

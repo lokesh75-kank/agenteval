@@ -38,3 +38,28 @@ describe('mcp/server lazy SDK loading', () => {
     vi.resetModules();
   });
 });
+
+describe('MCP trace errors', () => {
+  it('fails an errored trace even if the expected tool was called', async () => {
+    const { Client } = await import('@modelcontextprotocol/sdk/client/index.js');
+    const { InMemoryTransport } = await import('@modelcontextprotocol/sdk/inMemory.js');
+    const { createServer } = await import('./server.js');
+    const server = await createServer();
+    const client = new Client({ name: 'agenteval-test', version: '1' });
+    const [a, b] = InMemoryTransport.createLinkedPair();
+    try {
+      await server.connect(a);
+      await client.connect(b);
+      const result = await client.callTool({ name: 'evaluate_agent', arguments: {
+        trace: { input: { user_message: 'run' }, toolCalls: [{ name: 'test', input: {} }],
+          finalText: '', error: 'execution failed' },
+        asserts: [{ kind: 'tool_called', name: 'test' }],
+      } });
+      const content = result.content as { text: string }[];
+      expect(JSON.parse(content[0]!.text)).toMatchObject({ pass: false, assertions: [{ pass: true }] });
+    } finally {
+      await client.close();
+      await server.close();
+    }
+  });
+});
