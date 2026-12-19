@@ -18,6 +18,17 @@ function cli(dir: string, args: string[]) {
 afterEach(() => { for (const dir of dirs.splice(0)) rmSync(dir,{recursive:true,force:true}); });
 
 describe('replay report provenance', () => {
+  it('distinguishes missing evidence from a recorded failure at threshold zero', () => {
+    const dir = fixture();
+    writeFileSync(join(dir, 'agenteval.config.yaml'), 'passThreshold: 0');
+    writeFileSync(join(dir, 'traces.json'), '[]');
+    const result = cli(dir, ['eval', 'scenarios', '--traces', 'traces.json',
+      '--json', 'report.json', '--html', 'report.html']);
+    expect(result.status).toBe(1);
+    const report = JSON.parse(readFileSync(join(dir, 'report.json'), 'utf8'));
+    expect(report.scenarios[0]).toMatchObject({ recordedRuns: 0, totalRuns: 1, pass: false });
+    expect(readFileSync(join(dir, 'report.html'), 'utf8')).toContain('Scenarios without recorded traces');
+  });
   it.each([undefined, 0.75])('preserves threshold %s with heterogeneous sample counts', threshold => {
     const dir = fixture();
     writeFileSync(join(dir,'scenarios/two.yaml'),'id: two\ninput: {user_message: bye}\nasserts: []');

@@ -74,8 +74,9 @@ export function renderHtml(report: SuiteReport, meta?: HtmlReportMeta): string {
       ].join('\n')
     : report.replayConfig
       ? [
-          provRow('Runs per scenario', 'Recorded sample counts vary by scenario; see each scenario’s total runs.'),
+          provRow('Runs per scenario', 'Recorded sample counts vary by scenario. Missing traces produce one failed diagnostic run.'),
           provRow('Scenario pass threshold', `${pct(report.replayConfig.passThreshold)} of runs`),
+          provRow('Scenarios without recorded traces', String(report.scenarios.filter(s => s.recordedRuns === 0).length)),
           provRow('Report generator', generatedBy),
         ].join('\n')
       : '';

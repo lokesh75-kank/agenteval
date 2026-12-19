@@ -234,14 +234,18 @@ program
     // a scenario with no matching trace fails visibly rather than vanishing).
     const summaries = [];
     for (const scenario of scenarios) {
-      const runs = Math.max(1, replayRunCount(traces, scenario.input.user_message));
+      const recordedRuns = replayRunCount(traces, scenario.input.user_message);
+      const runs = Math.max(1, recordedRuns);
       const sub = await runSuite(adapter, [scenario], {
         runs,
         passThreshold: config.passThreshold,
         llm: config.llm,
         assertion: config.assertion,
       });
-      summaries.push(...sub.scenarios);
+      // An unmatched prompt produces a diagnostic run, never a passing sample.
+      for (const summary of sub.scenarios) {
+        summaries.push({ ...summary, recordedRuns, pass: recordedRuns > 0 && summary.pass });
+      }
     }
     const report: SuiteReport = {
       generatedAt: new Date().toISOString(),

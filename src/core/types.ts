@@ -90,6 +90,8 @@ export interface ScenarioResult {
 export interface ScenarioRunSummary {
   scenarioId: string;
   totalRuns: number;
+  /** Actual replay samples. Zero when the only run reports a missing trace. */
+  recordedRuns?: number;
   passingRuns: number;
   /** passingRuns / totalRuns - the flakiness signal (1.0 = fully deterministic). */
   determinism: number;
