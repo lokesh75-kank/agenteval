@@ -26,6 +26,13 @@ describe('eval config failures', () => {
     const result = cli(dir,['eval','--traces','traces.json','scenarios']);
     expect(result.status).toBe(1); expect(result.stderr).toContain('scenarios: [');
   });
+  it.each(['true', 'not-a-config', '[x, y]'])('rejects non-object YAML config %s', raw => {
+    const dir = fixture();
+    writeFileSync(join(dir, 'agenteval.config.yaml'), raw);
+    const result = cli(dir, ['eval', '--traces', 'traces.json', 'scenarios']);
+    expect(result.status).toBe(1);
+    expect(result.stderr).toContain('must be an object');
+  });
   it('surfaces import errors instead of ignoring configuration', () => {
     const dir = fixture(); writeFileSync(join(dir,'agenteval.config.mjs'), `throw new Error('config import failed')`);
     const result = cli(dir,['eval','--traces','traces.json','scenarios']);

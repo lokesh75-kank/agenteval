@@ -74,12 +74,15 @@ async function loadConfig(
     const mod = (await import(pathToFileURL(path).href)) as { default?: AgentEvalConfig };
     config = mod.default;
   }
-  if (config && isCommandSpec(config.adapter)) {
+  if (!config || typeof config !== 'object' || Array.isArray(config)) {
+    throw new Error(`Config at ${path} must be an object.`);
+  }
+  if (isCommandSpec(config.adapter)) {
     return { ...config, adapter: commandAdapter(config.adapter) };
   }
-  if (!config || typeof (config.adapter as AgentAdapter | undefined)?.run !== 'function') {
+  if (typeof (config.adapter as AgentAdapter | undefined)?.run !== 'function') {
     // `eval` scores recorded traces, so a config without an adapter is fine there.
-    if (config && !requireAdapter) return config as ResolvedConfig;
+    if (!requireAdapter) return config as ResolvedConfig;
     throw new Error(
       `Config at ${path} must default-export (or declare, for YAML) an "adapter": either { run } or { command, args? }.`,
     );
