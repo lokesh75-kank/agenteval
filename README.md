@@ -10,7 +10,7 @@
 
 **How often does your agent get the same task right?** AgentEval runs a scenario several times, checks the agent’s answers, tool calls and citations, and reports how many attempts passed. Use the CLI to catch regressions in CI or replay traces you already have.
 
-[Interactive demo](https://lokesh75-kank.github.io/agenteval/guide/demo.html) · [Getting started](https://lokesh75-kank.github.io/agenteval/guide/getting-started) · [Python](#python) · [30-second video](./launch/demo.mp4) · [Sample HTML report](./launch/demo-report.html) · [Coding agent evaluation preview](./docs/guide/coding-agents.md)
+[Interactive demo](https://lokesh75-kank.github.io/agenteval/guide/demo.html) · [Getting started](https://lokesh75-kank.github.io/agenteval/guide/getting-started) · [Python](#python) · [30-second video](https://github.com/lokesh75-kank/agenteval/blob/main/launch/demo.mp4) · [Sample HTML report](https://github.com/lokesh75-kank/agenteval/blob/main/launch/demo-report.html) · [Coding agent evaluation preview](https://lokesh75-kank.github.io/agenteval/guide/coding-agents.html)
 
 ## Try the demo without API keys
 
@@ -125,6 +125,18 @@ npx agenteval eval --traces traces.json ./scenarios   # score pre-recorded trace
 ```
 
 The CLI loads `agenteval.config.mjs` (or a declarative `agenteval.config.yaml` - see "Python" below), which provides your `adapter` and options. An adapter is either JS code (`{ run }`) or a subprocess in any language (`{ command, args }`).
+
+### Coding assistant preview in 0.4.0
+
+Use a trusted Git project on macOS or Linux. Read the [coding guide](https://lokesh75-kank.github.io/agenteval/guide/coding-agents.html) and review your `agenteval.coding.yaml` commands first. Each managed trial sends the task and project context to the signed-in assistant and may incur charges. The temporary copy protects your working files but provides no security boundary.
+
+```sh
+npx agenteval verify --html before.html
+npx agenteval code codex --task "Fix the failing test without editing tests" --html codex.html
+npx agenteval code claude --task "Fix the failing test without editing tests" --html claude.html
+```
+
+Interactive hooks are optional. After installing the CLI at a stable path, run `npx agenteval hooks install codex` or `npx agenteval hooks install claude` and review the project's hook commands in the client. Use `npx agenteval status` for an advisory summary and `npx agenteval verify` for an independent verdict. Detailed capture is off by default. Remove the hooks with `npx agenteval hooks remove both`.
 
 ## Python
 

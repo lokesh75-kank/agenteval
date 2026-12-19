@@ -4,10 +4,20 @@ All notable changes to this project are documented here. The format follows
 [Keep a Changelog](https://keepachangelog.com/), and the project aims to follow
 [Semantic Versioning](https://semver.org/).
 
-## Unreleased
+## [0.4.0]
+
+### Added
+
+- Replay LangGraph node updates and checkpoint histories through `langgraphToTrace` or `agenteval eval --format langgraph`. Thanks to [@kkkhs](https://github.com/kkkhs) for the original adapter.
 
 - Preview local project hooks and isolated CLI trials for Codex and Claude Code.
 - Add independent verification with required or advisory checks, sanitized HTML and JSON reports and a GitHub Actions example.
+
+### Changed
+
+- Reject invalid assertion shapes and regular expressions before invoking the agent. CLI evaluations now require unique IDs and at least one scenario.
+- Fail baseline checks on missing scenarios and invalid tolerances. Validate discovered replay configurations and preserve thresholds and sample counts in reports.
+- A missing trace now fails even at a zero pass threshold.
 - Fix MCP startup through npm executable links and reject errored traces when evaluating assertions.
 - Refresh the quickstart and clarify that the four browser attempts used three distinct prompts.
 
