@@ -4,6 +4,7 @@
 // instead of one LangSmith Run object. This adapter reads common message
 // shapes from those exports and degrades to an empty trace for unknown input.
 
+import { isDeepStrictEqual } from 'node:util';
 import type { AgentInput, AgentTrace, ToolCall } from '../core/trace.js';
 
 type AnyObj = Record<string, unknown>;
@@ -48,6 +49,12 @@ function maybeParse(v: unknown): unknown {
 }
 
 function asText(v: unknown): string {
+  const seen = new WeakSet<object>();
+  while (isObject(v) && isObject(v.kwargs)) {
+    if (seen.has(v)) return '';
+    seen.add(v);
+    v = v.kwargs.content;
+  }
   if (v === undefined || v === null) return '';
   if (typeof v === 'string') return v;
   if (typeof v === 'number' || typeof v === 'boolean') return String(v);
@@ -62,7 +69,6 @@ function asText(v: unknown): string {
       .join('\n');
   }
   if (isObject(v)) {
-    if (isObject(v.kwargs)) return asText(v.kwargs.content);
     return str(v.content ?? v.text ?? v.value) ?? '';
   }
   return '';
@@ -77,13 +83,16 @@ function serializedRole(msg: AnyObj): string | undefined {
 }
 
 function roleOf(msg: AnyObj): 'user' | 'assistant' | 'tool' | 'system' | undefined {
-  const role = serializedRole(msg)?.toLowerCase();
-  if (!role) return undefined;
-  if (role.includes('human') || role === 'user') return 'user';
-  if (role.includes('ai') || role.includes('assistant') || role === 'chat') return 'assistant';
-  if (role.includes('tool') || role === 'function') return 'tool';
-  if (role.includes('system')) return 'system';
-  return undefined;
+  // Match roles and serialized LangChain message classes, never substrings
+  // in arbitrary node types such as "chain" or "tool_call".
+  const role = serializedRole(msg)?.toLowerCase().replace(/message(chunk)?$/, '');
+  switch (role) {
+    case 'user': case 'human': return 'user';
+    case 'assistant': case 'ai': case 'chat': return 'assistant';
+    case 'tool': case 'function': return 'tool';
+    case 'system': return 'system';
+    default: return undefined;
+  }
 }
 
 function messageBody(msg: AnyObj): AnyObj {
@@ -141,7 +150,7 @@ function collectMessages(raw: unknown): AnyObj[] {
     // Compare full messages, not text prefixes or the number of tool calls.
     let shared = 0;
     while (shared < items.length && shared < out.length &&
-      JSON.stringify(items[shared]) === JSON.stringify(out[shared])) shared++;
+      isDeepStrictEqual(items[shared], out[shared])) shared++;
     for (const msg of items.slice(shared)) add(msg);
   }
 
