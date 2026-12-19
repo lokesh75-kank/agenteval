@@ -6,6 +6,8 @@ export default defineConfig({
     'Reliability and audit-ready testing for LLM agents: determinism scoring, grounding checks, audit-ready reports.',
   base: '/agenteval/',
   lastUpdated: true,
+  sitemap: { hostname: 'https://lokesh75-kank.github.io/agenteval/' },
+  head: [['link', { rel: 'alternate', type: 'text/plain', href: '/agenteval/llms.txt', title: 'AgentEval documentation index' }]],
   themeConfig: {
     nav: [
       { text: 'Guide', link: '/guide/getting-started' },
@@ -18,6 +20,7 @@ export default defineConfig({
         items: [
           { text: 'Interactive demo', link: '/guide/demo' },
           { text: 'Getting started', link: '/guide/getting-started' },
+          { text: 'Skill for coding assistants', link: '/guide/agent-skill' },
           { text: 'Coding agents (preview)', link: '/guide/coding-agents' },
           { text: 'Core concepts', link: '/guide/concepts' },
         ],

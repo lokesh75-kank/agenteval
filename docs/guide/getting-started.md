@@ -53,6 +53,8 @@ node -e "const r=require('./report.json'); const traces=r.scenarios.flatMap(s=>s
 
 ### Use a coding assistant
 
+For repeat use, [add the project skill for Codex or Claude Code](./agent-skill).
+
 Ask Codex, Claude Code or Cursor to help you interpret a local demo.
 
 > Compare the three cancellation answers in report.json with scenarios/cancel-subscription.yaml. Explain which answers missed the required instructions. Fix the mock agent and keep the tests unchanged. Run the suite again and show the new pass counts.

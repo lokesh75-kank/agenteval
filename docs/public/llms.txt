@@ -1,0 +1,20 @@
+# AgentEval
+
+> Test LLM agent reliability, replay tool calls and responses, check citations and detect regressions in CI. MIT licensed. Use agenteval-core on npm or agenteval-python on PyPI. Both require Node.js 20 or later.
+
+## Start here
+
+- [Agent setup](https://lokesh75-kank.github.io/agenteval/guide/agent-skill.html): Install the test-agent-reliability skill for Codex or Claude Code.
+- [JavaScript and Python quickstart](https://lokesh75-kank.github.io/agenteval/guide/getting-started.html): Run the local demo without API keys, wrap an agent or replay recorded traces.
+- [Interactive example](https://lokesh75-kank.github.io/agenteval/guide/demo.html): See why three tool calls can yield just one useful answer.
+- [Coding verification](https://lokesh75-kank.github.io/agenteval/guide/coding-agents.html): Preview for testing changes made by Codex and Claude Code. Check CLI version before use.
+
+## Reference
+
+- [Trace contract](https://lokesh75-kank.github.io/agenteval/guide/concepts.html)
+- [Assertions](https://lokesh75-kank.github.io/agenteval/reference/assertions.html)
+- [Configuration and CLI](https://lokesh75-kank.github.io/agenteval/reference/config.html)
+- [Integration instructions](https://raw.githubusercontent.com/lokesh75-kank/agenteval/main/AGENTS.md)
+- [MCP server](https://github.com/lokesh75-kank/agenteval#mcp-server): Score a supplied trace, check grounding or render a report.
+- [Node package](https://www.npmjs.com/package/agenteval-core)
+- [Python bridge](https://pypi.org/project/agenteval-python/)

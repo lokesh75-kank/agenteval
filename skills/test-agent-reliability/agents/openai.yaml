@@ -1,0 +1,4 @@
+interface:
+  display_name: "Test agent reliability with AgentEval"
+  short_description: "Replay agent traces and detect behavior regressions"
+  default_prompt: "Use $test-agent-reliability to check whether my agent calls the right tool and answers consistently."
