@@ -122,6 +122,10 @@ describe('coding evaluation', () => {
     expect(scoreCheck(check, { code: 0, stdout: output(0) }).reason).toBe('no-tests');
     expect(scoreCheck(check, { code: 0, stdout: 'great job' }).outcome).toBe('unverified');
     expect(scoreCheck(tap, { code: 0, stdout: '# pass 42' }).outcome).toBe('unverified');
+    const inconsistent = JSON.stringify({ ...JSON.parse(output(2)), numPendingTests: 1 });
+    expect(scoreCheck(check, { code: 0, stdout: inconsistent }).reason).toBe('invalid-test-report');
+    const impossible = '# tests 1\n# pass 1\n# fail 0\n# cancelled 0\n# skipped 1';
+    expect(scoreCheck(tap, { code: 0, stdout: impossible }).reason).toBe('invalid-test-report');
   });
 
   it.each([[], [tap, tap], [{ ...tap, advisory: true }], [{ ...tap, kind: 'unknown' }],
@@ -140,5 +144,56 @@ describe('coding evaluation', () => {
     const json = readFileSync(join(project, 'report.json'), 'utf8');
     expect(JSON.parse(json).verdict).toBe('failed');
     expect(result.stdout + result.stderr + json + readFileSync(join(project, 'report.html'), 'utf8')).not.toContain(secret);
+  });
+});
+
+describe('claim verification', () => {
+  it.each(['codex', 'claude'] as const)('checks only the final %s answer without recording it', async provider => {
+    const events = provider === 'codex' ? [
+      { type: 'item.completed', item: { id: 'msg', type: 'agent_message', text: 'All tests passed.' } },
+      { type: 'turn.completed' },
+    ] : [{ type: 'result', subtype: 'success', is_error: false, result: 'All tests passed.' }];
+    const task = { provider, prompt: secret };
+    assistant(provider, events.map(e => 'console.log(JSON.stringify(' + JSON.stringify(e) + '))').join('\n'));
+    const result = await runAttempt(project, policy, task, true);
+    expect(result).toMatchObject({ outcome: 'failed', claim: { status: 'contradicted', reason: 'failing-tests' } });
+    const report = summarize([result], 1);
+    expect(terminal(report)).toContain('CONTRADICTED');
+    expect(html(report)).toContain('CONTRADICTED');
+    expect(JSON.stringify(report) + terminal(report) + html(report)).not.toMatch(/All tests passed|fake-private-token/);
+    write('value', '42');
+    expect(await runAttempt(project, policy, task, true)).toMatchObject({
+      outcome: 'passed', claim: { status: 'supported' },
+    });
+    expect(existsSync(join(root, 'local'))).toBe(false);
+  });
+
+  it('withholds a verdict when an earlier message is superseded', async () => {
+    write('value', '42');
+    assistant('codex', `
+      console.log('{"type":"item.completed","item":{"id":"a","type":"agent_message","text":"Tests pass!"}}')
+      console.log('{"type":"item.completed","item":{"id":"b","type":"agent_message","text":"Not all tests passed."}}')
+      console.log('{"type":"turn.completed"}')
+    `);
+    expect(await runAttempt(project, policy, { provider: 'codex', prompt: secret }, true))
+      .toMatchObject({ outcome: 'unverified', claim: { kind: 'unknown', status: 'unverified' } });
+  });
+
+  it('does not accept skipped tests or a successful command as evidence', async () => {
+    write('check.cjs', "require('node:test')('ok',()=>{});require('node:test').skip('later',()=>{})");
+    const result = await runAttempt(project, policy, undefined, true);
+    expect(result).toMatchObject({ checks: [{ passed: 1, omitted: 1 }], outcome: 'unverified',
+      claim: { reason: 'incomplete-test-evidence' } });
+    expect((await runAttempt(project, policy)).outcome).toBe('passed');
+    const command: Check = { ...tap, args: ['--version'], kind: 'command' };
+    expect(await runAttempt(project, { ...policy, checks: [command] }, undefined, true))
+      .toMatchObject({ outcome: 'unverified', claim: { reason: 'no-required-test-suite' } });
+  });
+
+  it('discards previously passing evidence after a file changes', async () => {
+    write('value', '42');
+    const change: Check = { ...tap, id: 'change', kind: 'command', args: ['-e', "require('fs').writeFileSync('value','9')"] };
+    const result = await runAttempt(project, { ...policy, checks: [tap, change] }, undefined, true);
+    expect(result).toMatchObject({ outcome: 'unverified', claim: { status: 'unverified', reason: 'incomplete-attempt' } });
   });
 });

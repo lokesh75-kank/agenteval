@@ -1,3 +1,4 @@
+import { assessClaim, type Claim } from './claims.js';
 import { appendFileSync, mkdirSync, rmSync } from 'node:fs';
 import { randomUUID } from 'node:crypto';
 import { join } from 'node:path';
@@ -13,6 +14,7 @@ export type Attempt = {
   observations?: ReturnType<EventCollector['summary']>;
   checks: Result[];
   outcome: Outcome;
+  claim?: Claim;
 };
 
 export interface Task {
@@ -28,15 +30,20 @@ function verdict(checks: Result[]): Outcome {
   return 'passed';
 }
 
-export async function runAttempt(root: string, policy: Policy, task?: Task): Promise<Attempt> {
+export async function runAttempt(root: string, policy: Policy, task?: Task, checkClaim = false): Promise<Attempt> {
   const started = Date.now();
   const run = randomUUID();
   const checks: Result[] = [];
+  let matched = !task; // verify receives the explicit tests-pass claim from the caller.
   let observations: Attempt['observations'];
   const finish = (problem?: string): Attempt => {
     if (problem) checks.push({ id: 'attempt', advisory: false, outcome: 'unverified', reason: problem });
+    const claim = checkClaim ? assessClaim(matched, policy, checks, !!problem) : undefined;
+    let outcome = verdict(checks);
+    if (claim?.status === 'contradicted') outcome = 'failed';
+    if (outcome === 'passed' && claim?.status === 'unverified') outcome = 'unverified';
     return { provider: task?.provider ?? 'verify', durationMs: Date.now() - started,
-      observations, checks, outcome: verdict(checks) };
+      observations, checks, outcome, claim };
   };
   let dir: string | undefined;
   try {
@@ -63,6 +70,7 @@ export async function runAttempt(root: string, policy: Policy, task?: Task): Pro
         } catch { invalid = true; }
       }, task.prompt);
       observations = collector.summary();
+      matched = collector.claimsTestsPass();
       if (observations.interrupted) return finish('interrupted');
       if (result.problem) return finish(result.problem);
       if (result.code !== 0 || invalid || !observations.completed)

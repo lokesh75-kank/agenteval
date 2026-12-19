@@ -87,6 +87,44 @@ checks:
 - Protect the policy, tests and any other files that must remain unchanged. AgentEval checks protected file contents and checks whether Git-visible files changed during verification. Ignored files are outside that check. Keep generated coverage and build outputs ignored.
 - All checks are required unless explicitly marked advisory. An empty policy or a policy without required checks is invalid. An advisory failure stays visible. A required failure blocks CI, as do stale evidence, missing results, zero tests and interrupted attempts. The existing suite threshold and baseline commands are unchanged.
 
+## Check a completion claim
+
+These commands use the v0.5 development checkout. Build it with `pnpm build` and run the example from the repository root. The provider is scripted. The test runs locally.
+
+```sh
+node examples/verify-fix.mjs --claims
+```
+
+```text
+Scripted claim: “All tests passed.”  Original check: answer() === 42
+CONTRADICTED  answer() still returns 1 (exit 1)
+UNVERIFIED    The protected test changed (exit 1)
+SUPPORTED     answer() returns 42 with the original test (exit 0)
+```
+
+After reviewing a project's checks, use `node "$AE" verify --claim tests-pass` to test that specific claim against the current files. It cannot determine who ran a command earlier. A passing result covers only the suites in the policy.
+
+For a managed run, add `--check-claims` to `code codex` or `code claude`. This requires a complete final answer such as “All tests passed.” or “Tests pass.” Longer explanations, test counts, quoted text and “Fixed.” stay unverified. The default report retains the claim category and verdict. Detailed capture remains opt-in.
+
+Support requires at least one required TAP or Vitest suite and complete passing counts across all configured test suites, including advisory suites. A failing test contradicts the claim. Skips, interrupted runs, changes to protected files and missing evidence prevent support. An exit code alone cannot establish a test count. An unverified or contradicted claim exits 1. Other required checks can also fail independently.
+
+## Export a revision badge
+
+From a clean Git root with a committed policy, choose a new directory outside the repository. This development command runs the checks, applies the same test evidence rules and creates a local snapshot.
+
+```sh
+output="$(mktemp -d)"
+node "$AE" verify --badge "$output/$(git rev-parse HEAD)"
+```
+
+Review `badge.svg` and `index.html` together. The report includes the revision, date, check IDs, attempts, test counts and failures. Review IDs for private information. AgentEval uploads nothing. If you decide to host both files, use an immutable path for that commit and replace the example URLs below.
+
+```md
+[![AgentEval checks at REVISION](https://example.org/checks/REVISION/badge.svg)](https://example.org/checks/REVISION/index.html)
+```
+
+A snapshot is stale for any other revision. Rerun the checks after changing the code or policy. Static badges cannot detect a newer commit on GitHub. Ignored files, dependency versions and the runner environment are outside the Git revision check. Use a trusted checkout and reproducible dependency install.
+
 ## Local records and detailed capture
 
 Outside CI, AgentEval stores sanitized CLI summaries and hook records under the user's `~/.agenteval/hooks` directory, or the directory selected by `AGENTEVAL_HOME`. Standard coding summaries contain counts, check IDs, reason codes and timings. Keep the storage root outside version control. Use `--html` or `--json` to export a managed report. The local records remain until you run `hooks clear`.

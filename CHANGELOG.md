@@ -4,6 +4,12 @@ All notable changes to this project are documented here. The format follows
 [Keep a Changelog](https://keepachangelog.com/), and the project aims to follow
 [Semantic Versioning](https://semver.org/).
 
+## [Unreleased]
+
+- Inspect local evaluation setup with `doctor` and `doctor --json`.
+- Check explicit test claims against independent TAP or Vitest counts in `verify` and managed Codex or Claude Code runs.
+- Export an optional local SVG badge and HTML report for a clean Git revision.
+
 ## [0.4.1]
 
 - Include offline examples for a protected test change, LangGraph replay, repeated OpenAI Agents SDK responses and Claude document citations in the npm package.

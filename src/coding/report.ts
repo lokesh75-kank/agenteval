@@ -9,10 +9,11 @@ export function summarize(attempts: Attempt[], expected: number) {
   const warnings = attempts.flatMap(a => a.checks).filter(c => c.advisory && c.outcome !== 'passed').length;
   return { generatedAt: new Date().toISOString(), verdict, expected, passing, warnings, attempts };
 }
-type Report = ReturnType<typeof summarize>;
+export type Report = ReturnType<typeof summarize>;
 
 function checkText(c: Result) {
-  const counts = c.passed === undefined ? '' : ' · ' + c.passed + ' passed, ' + c.failed + ' failed';
+  const counts = c.passed === undefined ? '' : ' · ' + c.passed + ' passed, ' + c.failed + ' failed'
+    + (c.omitted ? ', ' + c.omitted + ' omitted' : '');
   const detail = c.reason === 'protected-file-changed'
     ? ' · A protected file changed. Review the diff and retry with the original checks.'
     : '';
@@ -29,6 +30,10 @@ function observed(a: Attempt) {
     count(o.toolFailures, 'failed tool call')].join(', ') : 'Independent verification';
 }
 
+function claimText(claim: NonNullable<Attempt['claim']>) {
+  return 'Claim · ' + claim.kind + ' · ' + claim.status.toUpperCase() + ' · ' + claim.reason;
+}
+
 const next = {
   passed: 'All required checks passed.',
   failed: 'Fix failed checks and verify the final files again.',
@@ -41,13 +46,14 @@ export function terminal(report: Report) {
       count(report.expected, 'attempt') + ' passed · ' + count(report.warnings, 'warning'),
     ...report.attempts.flatMap((a, i) => [
       '#' + (i + 1) + ' ' + a.provider + ' · ' + a.durationMs + ' ms · ' + observed(a),
+      ...(a.claim ? ['  ' + claimText(a.claim)] : []),
       ...a.checks.map(c => '  ' + c.outcome.toUpperCase() + ' · ' + checkText(c)),
     ]),
     next[report.verdict],
   ].join('\n');
 }
 
-export function html(report: Report) {
+export function html(report: Report, revision?: string) {
   const escape = (s: string) => s.replaceAll('&', '&amp;').replaceAll('<', '&lt;').replaceAll('>', '&gt;');
   const badge = (value: Result['outcome']) => '<strong class="' + value + '">' + value.toUpperCase() + '</strong>';
   return `<!doctype html>
@@ -62,10 +68,12 @@ strong{font:700 13px ui-monospace,monospace;padding:4px 7px;border-radius:4px;ma
 .passed{color:#075d4c;background:#dbf7ed}.failed{color:#902634;background:#ffe5e9}
 .unverified{color:#714709;background:#fff0cb} small{color:#506574}
 </style></head><body><main><header>AGENTEVAL / CODING VERIFICATION</header>
+${revision ? '<p>Tested revision <code>' + escape(revision) + '</code> · This snapshot is stale for any other revision.</p>' : ''}
 <h1>${report.passing} of ${count(report.expected, 'attempt')} passed</h1>
 ${badge(report.verdict)} ${next[report.verdict]}<p><small>${report.generatedAt} · ${count(report.warnings, 'advisory warning')}</small></p>
 ${report.attempts.map((a,i) => `<section><h2>#${i+1} · ${escape(a.provider)} · ${a.durationMs} ms ${badge(a.outcome)}</h2>
 <p>${escape(observed(a))}</p>
+${a.claim ? '<p>' + escape(claimText(a.claim)) + '</p>' : ''}
 ${a.checks.map(c => '<div class="row">' + badge(c.outcome) + escape(checkText(c)) + '</div>').join('')}</section>`).join('')}
 <small>Tool observations describe the assistant’s actions. Verification covers the configured checks on the final files.</small>
 </main></body></html>\n`;

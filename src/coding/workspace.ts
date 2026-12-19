@@ -70,3 +70,21 @@ export function scratch(root: string) {
     throw new Error('Cannot copy this Git project. Use regular files without symlinks or submodules.');
   }
 }
+
+// Badge exports identify the exact clean Git revision tested. Reject external
+// policies and checkouts where Git is configured to hide tracked file edits.
+export function cleanRevision(root: string, policy: string): string {
+  try {
+    const name = relative(realpathSync(root), realpathSync(policy));
+    const revision = git(root, 'rev-parse', '--verify', 'HEAD').trim();
+    if (/^(?:[a-f0-9]{40}|[a-f0-9]{64})$/.test(revision)
+        && git(root, 'rev-parse', '--show-prefix').trim() === ''
+        && lstatSync(policy).isFile() && regular(root, name)
+        && git(root, '--literal-pathspecs', 'ls-files', '-z', '--', name) === name + '\0'
+        && !git(root, 'ls-files', '-v', '-z').split('\0').some(s => s && !s.startsWith('H '))
+        && !git(root, 'status', '--porcelain=v1', '--untracked-files=all', '--ignore-submodules=none')) {
+      return revision;
+    }
+  } catch { /* Report a single actionable error without printing Git output. */ }
+  throw new Error('Badge export requires a clean Git root with a committed policy and no hidden tracked changes.');
+}

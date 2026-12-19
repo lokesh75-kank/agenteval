@@ -16,6 +16,8 @@ import { pathToFileURL } from 'node:url';
 import { Command } from 'commander';
 import { parse as parseYaml } from 'yaml';
 
+import { DEFAULT_CONFIG_CANDIDATES, DEFAULT_BASELINE } from './defaults.js';
+import { registerDoctor } from './doctor.js';
 import { registerCoding } from '../coding/commands.js';
 import type { AgentAdapter, AgentTrace } from '../core/trace.js';
 import type { Scenario, SuiteReport } from '../core/types.js';
@@ -42,15 +44,6 @@ interface AgentEvalConfig extends RunOptions {
 interface ResolvedConfig extends AgentEvalConfig {
   adapter: AgentAdapter;
 }
-
-const DEFAULT_CONFIG_CANDIDATES = [
-  'agenteval.config.mjs',
-  'agenteval.config.js',
-  'agenteval.config.ts',
-  'agenteval.config.yaml',
-  'agenteval.config.yml',
-];
-const DEFAULT_BASELINE = 'agenteval.baseline.json';
 
 function discoverConfig(): string | undefined {
   return DEFAULT_CONFIG_CANDIDATES.map(c => resolve(process.cwd(), c)).find(p => existsSync(p));
@@ -531,6 +524,7 @@ asserts:
     patterns: ["guarantee", "100% accurate"]
 `;
 
+registerDoctor(program);
 registerCoding(program);
 program.parseAsync(process.argv).catch((err: unknown) => {
   process.stderr.write(`agenteval: ${err instanceof Error ? err.message : String(err)}\n`);

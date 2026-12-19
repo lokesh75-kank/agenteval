@@ -1,6 +1,12 @@
 # Trusted policy for this repository's coding evaluation checks.
 # Run from the Git root after installing dependencies.
 timeoutMs: 120000
+protect:
+  - agenteval.coding.yaml
+  - src/coding/badge.test.ts
+  - src/coding/events.test.ts
+  - src/coding/hooks.test.ts
+  - src/coding/runner.test.ts
 checks:
   - id: coding-tests
     kind: vitest

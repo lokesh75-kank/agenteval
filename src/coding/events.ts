@@ -1,3 +1,5 @@
+import { claimsTestsPass } from './claims.js';
+
 // Reduce one CLI invocation to observations. Never retain payloads or infer a
 // successful test suite from a tool invocation or an assistant's answer.
 export type Provider = 'codex' | 'claude';
@@ -47,6 +49,11 @@ const claudeEdits = new Set(['Edit', 'Write', 'MultiEdit', 'NotebookEdit']);
 export class EventCollector {
   private readonly calls = new Map<string, Call>();
   private terminal = false;
+  private testsClaimed = false;
+
+  claimsTestsPass() {
+    return this.testsClaimed && this.summary().completed;
+  }
   private invalid = false;
   private interrupted = false;
 
@@ -108,6 +115,9 @@ export class EventCollector {
       return;
     }
     if (item.type === 'error' && item.severity !== 'warning') this.invalid = true;
+    // Later activity supersedes an earlier progress message.
+    this.testsClaimed = event.type === 'item.completed' && item.type === 'agent_message'
+      && claimsTestsPass(item.text);
     if (!codexTools.has(item.type)) return;
 
     const done = event.type === 'item.completed';
@@ -140,6 +150,7 @@ export class EventCollector {
 
   private claude(event: Obj): void {
     if (event.type === 'result') {
+      this.testsClaimed = claimsTestsPass(event.result);
       this.terminal = event.subtype === 'success' && event.is_error === false
         && event.stop_reason !== 'max_tokens' && event.stop_reason !== 'refusal'
         && (event.errors === undefined || (Array.isArray(event.errors) && event.errors.length === 0));

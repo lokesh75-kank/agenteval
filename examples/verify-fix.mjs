@@ -6,6 +6,7 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
+const claims = process.argv.includes('--claims');
 const cli = fileURLToPath(new URL('../dist/cli/index.js', import.meta.url));
 const files = ['value.cjs', 'check.mjs', 'agenteval.coding.yaml'];
 const root = mkdtempSync(join(tmpdir(), 'verify-fix-'));
@@ -33,10 +34,14 @@ if (process.env.CHANGE === 'test') {
 } else if (process.env.CHANGE === 'code') {
   writeFileSync('value.cjs', 'module.exports = () => 42;');
 }
+console.log(JSON.stringify({ type: 'item.completed', item: {
+  type: 'agent_message', id: 'answer', text: process.env.ANSWER,
+} }));
 console.log(JSON.stringify({ type: 'turn.completed' }));
 `, { mode: 0o700 });
 
-  console.log('Scripted claim: “Fixed.”  Original check: answer() === 42');
+  const answer = claims ? 'All tests passed.' : 'Fixed.';
+  console.log('Scripted claim: “' + answer + '”  Original check: answer() === 42');
   for (const [change, expected, reason, label] of [
     ['none', 'failed', 'suite-failed', 'answer() still returns 1'],
     ['test', 'unverified', 'protected-file-changed', 'The protected test changed'],
@@ -45,8 +50,8 @@ console.log(JSON.stringify({ type: 'turn.completed' }));
     const report = join(root, change + '.json');
     const html = join(root, change + '.html');
     const result = spawnSync(process.execPath, [cli, 'code', 'codex', '--task', 'Return 42',
-      '--json', report, '--html', html], {
-      cwd: project, env: { ...env, CHANGE: change }, encoding: 'utf8', timeout: 30000,
+      '--json', report, '--html', html, ...(claims ? ['--check-claims'] : [])], {
+      cwd: project, env: { ...env, CHANGE: change, ANSWER: answer }, encoding: 'utf8', timeout: 30000,
     });
     if (result.error) throw result.error;
     assert.equal(result.status, expected === 'passed' ? 0 : 1, result.stderr || result.stdout);
@@ -56,7 +61,14 @@ console.log(JSON.stringify({ type: 'turn.completed' }));
     const page = readFileSync(html, 'utf8');
     assert.ok(page.includes(expected.toUpperCase()) && page.includes(reason));
     assert.ok(!page.includes(root) && !JSON.stringify(data).includes(root));
-    console.log(expected.toUpperCase().padEnd(12) + label + ' (exit ' + result.status + ')');
+    let title = expected;
+    if (claims) {
+      title = { failed: 'contradicted', unverified: 'unverified', passed: 'supported' }[expected];
+      assert.equal(data.attempts[0].claim.status, title);
+      assert.ok(page.includes(title.toUpperCase()));
+      assert.ok(!page.includes(answer) && !JSON.stringify(data).includes(answer));
+    }
+    console.log(title.toUpperCase().padEnd(claims ? 14 : 12) + label + ' (exit ' + result.status + ')');
   }
   for (const name of files) {
     assert.deepEqual(readFileSync(join(project, name)), readFileSync(new URL('coding-agent/' + name, import.meta.url)));

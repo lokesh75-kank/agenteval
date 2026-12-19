@@ -82,6 +82,12 @@ agenteval <command> [scenarios] [flags]
 
 The optional `[scenarios]` positional (file / directory / `manifest.yaml`) overrides the config's `scenarios`.
 
+### `agenteval doctor` (v0.5 development)
+
+Inspect the current directory with `agenteval doctor` or `agenteval doctor --json`. It checks default config and baseline filenames, reads known dependency names from package.json and validates the default coding policy. It skips symlinks and files over 1 MiB. No project modules, scripts, providers or checks run. Findings are suggestions and exit 0.
+
+Use the [coding verification guide](../guide/coding-agents#check-a-completion-claim) for `verify --claim tests-pass`, `verify --badge` and `code --check-claims`.
+
 ### `agenteval init`
 
 Scaffold a config and example scenarios.

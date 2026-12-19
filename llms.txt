@@ -34,6 +34,7 @@
 tool_called, tool_not_called, tool_input_contains_one_of, text_contains, text_contains_one_of, text_does_not_contain, output_contains_one_of, iteration_count_under, iteration_count_at_least, recall_at_k, every_claim_has_citation, citations_resolve, quote_matches_source, refusal
 
 ## CLI
+- v0.5 development checkout only. Use agenteval doctor --json for a read-only project inspection. Review the trusted coding policy before using agenteval verify --claim tests-pass or the managed code --check-claims flag.
 - agenteval init [--demo | --demo-python] | run [scenarios] | baseline [scenarios] | check [scenarios] | eval [scenarios] --traces <file>
 - Flags: --config <file>, --runs <n>, --json <file>, --html <file>, --baseline <file>, --tolerance <n>; eval also takes --traces <file> (required) and --format traces|otel|langsmith|langgraph
 - Config: agenteval.config.mjs default-exports { adapter, scenarios?, runs?, passThreshold?, llm?, assertion? }. Declarative alternative: agenteval.config.yaml with adapter: { command, args? } (subprocess agent, any language).

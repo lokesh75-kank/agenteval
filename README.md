@@ -22,6 +22,10 @@ The middle attempt edits the test to expect 1. AgentEval catches the edit before
 
 [Source](https://github.com/lokesh75-kank/agenteval/blob/main/examples/verify-fix.mjs) · [Test and policy](https://github.com/lokesh75-kank/agenteval/tree/main/examples/coding-agent) · [CLI reference](https://lokesh75-kank.github.io/agenteval/reference/config.html) · [Configuration](https://lokesh75-kank.github.io/agenteval/guide/coding-agents.html#set-the-verification-policy)
 
+### From the v0.5 development checkout
+
+Run `pnpm build`, then `node dist/cli/index.js doctor` to inspect the local setup without executing project checks. Run `node examples/verify-fix.mjs --claims` to compare “All tests passed” with a failing test, an edited test and a verified fix. See [claim checks and revision badges](./docs/guide/coding-agents.md#check-a-completion-claim).
+
 ## Examples
 
 - [Verify a coding fix offline](https://lokesh75-kank.github.io/agenteval/guide/verify-fix.html) — Run a failing test, detect a changed test and verify the fix.

@@ -26,6 +26,7 @@ export interface Result {
   reason: string;
   passed?: number;
   failed?: number;
+  omitted?: number;
 }
 
 function strings(v: unknown): v is string[] {
@@ -35,7 +36,7 @@ function strings(v: unknown): v is string[] {
 export function readPolicy(file: string): Policy {
   let data: Record<string, unknown>;
   try {
-    data = parse(readFileSync(file, 'utf8'));
+    data = parse(readFileSync(file, 'utf8'), { logLevel: 'error' });
   } catch {
     throw new Error('Cannot read coding policy. Check the --config path and YAML syntax.');
   }
@@ -80,19 +81,24 @@ function counts(kind: Check['kind'], output: string) {
   if (kind === 'vitest') {
     try {
       const r = JSON.parse(output);
+      const pending = [r.numPendingTests, r.numTodoTests].filter(n => n !== undefined);
       if (typeof r.success !== 'boolean' || !Number.isSafeInteger(r.numTotalTests) ||
-          r.numPassedTests + r.numFailedTests > r.numTotalTests) return;
-      return { passed: r.numPassedTests, failed: r.numFailedTests, ok: r.success };
+          pending.some(n => !Number.isSafeInteger(n) || n < 0) ||
+          r.numPassedTests + r.numFailedTests + Math.max(0, ...pending) > r.numTotalTests) return;
+      return { total: r.numTotalTests, passed: r.numPassedTests, failed: r.numFailedTests, ok: r.success };
     } catch { return; }
   }
   // Node's TAP totals exclude skipped/todo tests from the pass count.
-  const number = (key: string) => {
+  const number = (key: string, optional = false) => {
     const hits = [...output.matchAll(new RegExp('^# ' + key + ' (\\d+)\\r?$', 'gm'))];
+    if (optional && !hits.length) return 0;
     return hits.length === 1 ? Number(hits[0]![1]) : NaN;
   };
   const passed = number('pass'), failed = number('fail'), total = number('tests');
-  if (!Number.isSafeInteger(total) || passed + failed > total) return;
-  return { passed, failed, ok: number('cancelled') === 0 };
+  const cancelled = number('cancelled');
+  const omitted = cancelled + number('skipped', true) + number('todo', true);
+  if (!Number.isSafeInteger(total) || !Number.isSafeInteger(omitted) || passed + failed + omitted > total) return;
+  return { total, passed, failed, ok: cancelled === 0 };
 }
 
 export function scoreCheck(check: Check, result: ProcessResult): Result {
@@ -107,8 +113,10 @@ export function scoreCheck(check: Check, result: ProcessResult): Result {
   if (!metrics || ![metrics.passed, metrics.failed].every(n => Number.isSafeInteger(n) && n >= 0))
     return { ...base, outcome: 'unverified', reason: 'invalid-test-report' };
   const { passed, failed } = metrics;
-  if (!passed && !failed) return { ...base, outcome: 'unverified', reason: 'no-tests' };
+  const omitted = metrics.total - passed - failed;
+  const totals = { ...base, passed, failed, ...(omitted ? { omitted } : {}) };
+  if (!passed && !failed) return { ...totals, outcome: 'unverified', reason: 'no-tests' };
   if (failed || code !== 0 || !metrics.ok)
-    return { ...base, passed, failed, outcome: 'failed', reason: 'suite-failed' };
-  return { ...base, passed, failed, outcome: 'passed', reason: 'suite-passed' };
+    return { ...totals, outcome: 'failed', reason: 'suite-failed' };
+  return { ...totals, outcome: 'passed', reason: 'suite-passed' };
 }
