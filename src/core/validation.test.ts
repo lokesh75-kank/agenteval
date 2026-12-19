@@ -7,6 +7,8 @@ describe('scenario assertion validation', () => {
   it.each([
     { kind: 'text_contains' }, { kind: 'text_contains_one_of', options: 'yes' },
     { kind: 'iteration_count_under', n: -1 }, { kind: 'recall_at_k', expected: [], k: NaN },
+    { kind: 'text_contains', pattern: '[' },
+    { kind: 'text_contains', pattern: 'valid', flags: 'ii' },
     { kind: 'unknown' }, null,
   ])('rejects malformed assertion %j', async assertion => {
     const scenario = { id: 'bad', input: { user_message: 'hi' }, asserts: [assertion] };

@@ -43,6 +43,11 @@ function assertionProblem(raw: unknown): string | undefined {
       break;
     case 'text_contains':
       if (!string('pattern') || !optionalString('flags')) return 'pattern and optional flags must be strings';
+      try {
+        new RegExp(a.pattern as string, (a.flags as string | undefined) ?? 'i');
+      } catch {
+        return 'invalid regular expression or flags';
+      }
       break;
     case 'iteration_count_under': case 'iteration_count_at_least':
       if (!count('n')) return 'n must be a non-negative safe integer';
