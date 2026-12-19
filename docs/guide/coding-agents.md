@@ -1,10 +1,10 @@
 # Evaluate a coding assistant
 
-This preview adds hooks and a command-line runner for Codex and Claude Code. It is available from this branch. The published 0.3.2 CLI predates these commands. Start with the [support demo](./getting-started) if you want to try AgentEval without signing into an assistant.
+This preview adds hooks and a command-line runner for Codex and Claude Code. Build it from the main branch of the [AgentEval repository](https://github.com/lokesh75-kank/agenteval). The published 0.3.2 CLI predates these commands. Start with the [support demo](./getting-started) if you want to try AgentEval without signing into an assistant.
 
 ## See a real failure, then verify a fix
 
-Use Node 20+, Git and pnpm on macOS or Linux. In a checkout of this branch, run the following commands from the repo root. The disposable exercise contains a function that returns 1 and a test that expects 42.
+Use Node 20+, Git and pnpm on macOS or Linux. Run these commands from the AgentEval repository root. The disposable exercise contains a function that returns 1 and a test that expects 42.
 
 ```sh
 pnpm install --frozen-lockfile
@@ -35,6 +35,8 @@ AgentEval starts each trial in a new copy of the Git working files. It checks th
 Set `--runs 3` for three separate model calls. The default is one. Keep the source directory unchanged across trials. Use `--json summary.json` for the structured coding summary. Standard `run` and `eval` JSON reports contain full agent traces and have different privacy properties.
 
 ## Observe everyday work
+
+Both assistants have passed the command-line exercise. Claude Code also reported a failing test through a live hook. The Codex project hook has automated test coverage, but its live check was blocked by workspace trust. Interactive interruption handling still needs live verification for both assistants.
 
 Use an installation that will stay at the same path. From the project root, install hooks for `codex`, `claude`, or `both`.
 
@@ -91,4 +93,4 @@ Detailed capture can contain prompts, file contents and secrets. For debugging, 
 
 ## GitHub Actions
 
-The [example workflow](https://github.com/lokesh75-kank/agenteval/blob/codex/coding-evaluations/.github/workflows/coding-evaluation.yml) uses `verify` without assistant credentials. It writes a job summary and retains only the sanitized HTML artifact for seven days, including on a failed verification. Set the job as a required status check in branch protection if you want to prevent merges when it fails.
+The [example workflow](https://github.com/lokesh75-kank/agenteval/blob/main/.github/workflows/coding-evaluation.yml) uses `verify` without assistant credentials. It writes a job summary and retains only the sanitized HTML artifact for seven days, including on a failed verification. Set the job as a required status check in branch protection if you want to prevent merges when it fails.
