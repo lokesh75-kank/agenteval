@@ -1,75 +1,25 @@
+# One receipt, four attempts, three prompts
 
-# Your agent passed the demo. Would it pass it again?
+A browser agent tried to retrieve a property tax receipt from a municipal portal four times. **One attempt passed the checks.** It was also the only attempt where the prompt included a payment identifier, known as a challan.
 
-We gave a real autonomous web agent the same task four times. It succeeded once.
+That difference matters. If the agent starts with a payment identifier, it may be able to look up a receipt directly. A customer who only knows their assessment number could face a different path through the site.
 
-Not four different tasks. The *identical* task, with the identical goal, against the same
-website. One clean success, three distinct failures. If we had spot-checked it on a lucky
-run, we would have called it working and shipped it.
+## What the recordings show
 
-This post is about that trap, why "it worked when I tried it" is close to meaningless for
-LLM agents, and the tooling we built to catch it: a determinism score measured across N runs
-of the same input, from traces you already have.
+We reviewed [four redacted traces](https://github.com/lokesh75-kank/agenteval/blob/main/case-studies/web-agent-property-tax/traces.json) from a private autonomous browser agent. The task had a common goal, but the user supplied three different prompts.
 
-## The agent and the task
+| Attempt | Request | Tool calls | Recorded outcome |
+|---|---|---:|---|
+| 1 | Retrieve a receipt by assessment number | 14 | The agent reported seeing only the homepage. |
+| 2 | Repeat the first request verbatim | 15 | The agent reported that the page stopped responding. |
+| 3 | Download a PDF with the assessment and payment identifiers | 4 | The agent reported finding receipt details. |
+| 4 | Download a PDF with the assessment number alone | 6 | The agent reported that the page stopped responding. |
 
-The agent is an autonomous web operator (a private internal project): given a goal in
-plain language, it finds the right portal, plans a path, drives a real browser, and extracts
-a result. The task was a genuinely useful, high-stakes errand:
+Only attempts 1 and 2 repeat an identical prompt. Both failed, for different reported reasons. Attempts 3 and 4 raise a useful follow-up question. How often can the agent find a receipt when the user omits the payment identifier?
 
-> "Retrieve the property-tax payment receipt from the municipal portal."
+## How the replay works
 
-Getting this wrong has real consequences: a missing receipt, a stalled government portal, a
-user who trusted the automation. Reliability is not a nice-to-have here; it is the entire
-product.
-
-## Four runs, one success
-
-We recorded four real runs of the task and scored them. Here is what the same agent, on the
-same goal, actually did:
-
-| Run | Tool calls | Outcome |
-|---|---|---|
-| 1 | 14 | Failed: navigated but never left the homepage content; goal not met |
-| 2 | 15 | Failed: "nothing I tried changed the screen"; the portal stopped responding |
-| 3 | 4 | **Succeeded**: receipt details retrieved and verified |
-| 4 | 6 | Failed: portal stopped responding again |
-
-Two details are worth staring at.
-
-First, the three failures were not the same failure. One was the agent losing its way (14
-tool calls spent circling the homepage), two were the environment misbehaving (a government
-portal that froze mid-session). Any single retry-until-it-works session would have hidden
-all of this structure.
-
-Second, the successful run was the *cheapest* one: 4 tool calls. The runs that flailed
-burned 14 and 15. Effort did not correlate with success; the agent working harder was a
-symptom of the agent failing. That inversion shows up in a trace log and nowhere else.
-
-## Why a single check lies to you
-
-When a human tests an agent, the workflow is almost always: run it, watch it, maybe run it
-again if it fails, and stop at the first success. That process is *selection biased toward
-passing*. An agent with a true 25% success rate will hand you a success within four manual
-attempts most of the time, and you will remember the success.
-
-The fix is boring and statistical: run the same scenario N times and report the pass rate as
-a first-class number. We call it a determinism score. This agent scored:
-
-```
-[FAIL] property-tax-receipt  (determinism 25%, 1/4 runs)
-[FAIL] Summary: 0/1 scenarios passed | overall determinism 25.0%
-```
-
-25% determinism is not a vibe or a judgment call; it is a number you can gate a release on,
-track across versions, and hand to a reviewer.
-
-## The part that makes this practical: no live re-runs
-
-The obvious objection: "my agent is slow and costs money; I am not running everything four
-times." Neither did we. The four runs above were *already recorded* traces from normal
-operation, replayed through the evaluator's runner (the case study ships the exact replay
-script). The whole "did it actually get the receipt" contract is two assertions:
+The [evaluation script](https://github.com/lokesh75-kank/agenteval/blob/main/case-studies/web-agent-property-tax/evaluate.ts) feeds each recording to the same two assertions in order. The first looks for a receipt-related term in the final text or a tool input. The second rejects failure language in the final text.
 
 ```yaml
 asserts:
@@ -79,55 +29,26 @@ asserts:
     patterns: [stopped responding, "No Dues", goal not met]
 ```
 
-The same workflow is now a single CLI command for your own traces:
+These checks can catch a reported failure. They cannot independently prove that the agent downloaded a PDF, verified the assessment or delivered the right receipt. A tool input alone could contain the required term. For a stronger test, inspect the downloaded file and compare its identifiers with the requested account.
+
+## Reproduce the result offline
+
+After installing dependencies in the [repository](https://github.com/lokesh75-kank/agenteval), run the following commands. The script reads the saved recordings and makes no live portal requests.
 
 ```bash
-npx agenteval eval --traces traces.json ./scenarios --html report.html
+pnpm build
+pnpm exec tsx case-studies/web-agent-property-tax/evaluate.ts
 ```
 
-If you already collect OpenTelemetry GenAI spans or LangSmith runs, those ingest directly
-(`--format otel | langsmith`). The evaluator replays each scenario across however many
-matching traces you collected, so determinism is measured from what actually happened in
-your system, not from a synthetic benchmark.
-
-And because agents are polyglot, the agent under test does not have to be JavaScript: a
-subprocess adapter runs anything that reads JSON on stdin and writes a trace to stdout, with
-a Python decorator (`pip install agenteval-python`) that makes the integration about ten
-lines.
-
-## The audit trail
-
-The other output is a self-contained HTML report: the verdict, the per-run results, the
-determinism score, and the exact configuration that produced them (runs, thresholds, tool
-version). For most teams that is a nicety. For teams shipping agents into regulated or
-high-stakes workflows (our background is quality/compliance systems: CAPA, FDA/ISO), it is
-the difference between "we tested it, trust us" and a document a reviewer can file.
-
-![The audit report format: verdict banner, per-scenario determinism scores, flaky runs flagged](../assets/report-screenshot.png)
-
-*(The report above shows the demo suite; [the report generated from this case study](https://github.com/lokesh75-kank/agenteval/tree/main/case-studies/web-agent-property-tax) ships in the repo.)*
-
-## Takeaways
-
-1. **A single successful run is weak evidence.** For agents, pass rate across identical
-   runs is the honest metric, and it needs to be a first-class number, not an anecdote.
-2. **Failure diversity matters.** 1-of-4 with three different failure modes is a very
-   different engineering problem from 1-of-4 with one repeated bug. You only see this by
-   scoring multiple runs.
-3. **You probably already have the data.** Recorded traces are enough; determinism scoring
-   does not require an expensive live harness.
-
-Everything here is open source: [AgentEval](https://github.com/lokesh75-kank/agenteval)
-(MIT), `npm i agenteval-core` or `pip install agenteval-python`. The full case study,
-including the redacted traces and the exact evaluation script, is in
-[`case-studies/web-agent-property-tax/`](https://github.com/lokesh75-kank/agenteval/tree/main/case-studies/web-agent-property-tax),
-so you can reproduce the 25% yourself:
-
-```bash
-npx tsx case-studies/web-agent-property-tax/evaluate.ts
+```text
+[FAIL] property-tax-receipt  (determinism 25%, 1/4 runs)
+[FAIL] Summary: 0/1 scenarios passed | overall determinism 25.0%
 ```
 
-An honest caveat to close: this is one agent, one task, four runs. It is a validation case
-study, not a benchmark, and n=4 gives a wide confidence interval on the true success rate.
-But that is precisely the point: four runs were already enough to demolish a conclusion that
-one run had established. Imagine what your traces from last week would say.
+The script groups the four recordings by goal. Its threshold is 50%, so the scenario fails. The report uses the standard label `determinism`. Here **25% is the observed pass rate across the mixed prompts**. Four attempts with different inputs cannot establish a general success rate or repeatability for a single input.
+
+The normal `agenteval eval --traces` command groups by exact `input.user_message`. To measure prompt-specific repeatability, create one scenario for each of the three messages and collect more attempts for each. Keep the agent version and starting conditions fixed, and record when an external service fails.
+
+## Try a controlled example
+
+The [support agent demo](../guide/getting-started) repeats the same cancellation question three times without any API keys. Its deliberately varied answers show how one attempt can pass while the other two miss a required instruction.

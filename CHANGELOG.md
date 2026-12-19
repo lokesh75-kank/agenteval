@@ -4,6 +4,13 @@ All notable changes to this project are documented here. The format follows
 [Keep a Changelog](https://keepachangelog.com/), and the project aims to follow
 [Semantic Versioning](https://semver.org/).
 
+## Unreleased
+
+- Preview local project hooks and isolated CLI trials for Codex and Claude Code.
+- Add independent verification with required or advisory checks, sanitized HTML and JSON reports and a GitHub Actions example.
+- Fix MCP startup through npm executable links and reject errored traces when evaluating assertions.
+- Refresh the quickstart and clarify that the four browser attempts used three distinct prompts.
+
 ## [0.3.2] - 2026-08-31
 
 ### Changed

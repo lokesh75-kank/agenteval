@@ -1,48 +1,69 @@
 # Getting started
 
-AgentEval runs your agent against scenarios N times each, evaluates assertions on every run, and reports a determinism score per scenario plus an audit-ready HTML report. This page gets you from install to a real evaluation of your own agent, in JavaScript or Python.
+Start with one support request. When a customer asks how to cancel, the agent should look up the policy and direct them to **Settings > Billing**. The demo rotates through three answers, only one of which gives those instructions.
 
-## Try the demo first (2 minutes, no API keys)
+## Try the demo without API keys
 
-The demo scaffolds a self-contained mock support agent with one deliberately flaky scenario, so you can see the whole loop before wiring up your own agent.
+Use **Node.js 20+**, npm and npx for either path. For Python, activate a Python 3.9+ virtual environment and confirm that `python3` runs that interpreter. The bridge uses npx to fetch a pinned engine on first use. Both installations need internet access. Each demo uses a local mock agent.
 
 ::: code-group
 
 ```bash [Node / TypeScript]
-mkdir agenteval-demo && cd agenteval-demo
-npm init -y && npm i agenteval-core
+mkdir agenteval-demo
+cd agenteval-demo
+npm init -y
+npm install agenteval-core
 npx agenteval init --demo
-npx agenteval run --html report.html
-open report.html
+npx agenteval run --html report.html --json report.json
 ```
 
 ```bash [Python]
-pip install agenteval-python   # needs Node.js >= 20 on PATH
-mkdir agenteval-demo && cd agenteval-demo
+mkdir agenteval-python-demo
+cd agenteval-python-demo
+python -m pip install agenteval-python
 agenteval init --demo-python
-agenteval run --html report.html
-open report.html
+agenteval run --html report.html --json report.json
 ```
 
 :::
 
-Expected output: the `cancel-subscription` scenario fails at 33% determinism (1 of 3 runs). That is the point - the demo agent answers the cancellation question differently on each run, the way a real LLM agent does, and a single manual check would have missed it.
+**The final command exits with code 1 on purpose.** Open `report.html` in any browser. Find the cancellation row and compare it to the two scenarios that passed.
 
-```
-[FAIL] cancel-subscription  (determinism 33%, 1/3 runs)
-[PASS] out-of-scope-refusal  (determinism 100%, 3/3 runs)
-[PASS] refund-policy  (determinism 100%, 3/3 runs)
+| Scenario | Attempts passed | Verdict |
+|---|---:|---|
+| `cancel-subscription` | 1/3 | Fail |
+| `out-of-scope-refusal` | 3/3 | Pass |
+| `refund-policy` | 3/3 | Pass |
 
-[FAIL] Summary: 2/3 scenarios passed | overall determinism 77.8%
+The cancellation scenario passed 33% of the time, below the default threshold of two out of three. The report calls the pass rate **determinism**. Inspect all three answers with the following command in either demo directory.
+
+```bash
+node -e "const s=require('./report.json').scenarios.find(s=>s.scenarioId==='cancel-subscription'); console.table(s.perRun.map(r=>({pass:r.pass,answer:r.trace.finalText})))"
 ```
+
+To replay these attempts later, extract the nine traces from the original report before changing the answers. The [replay command](#already-collecting-traces) takes an array of traces. Run this only with the disposable demo data.
+
+```bash
+node -e "const r=require('./report.json'); const traces=r.scenarios.flatMap(s=>s.perRun.map(t=>t.trace)); require('node:fs').writeFileSync('traces.json',JSON.stringify(traces))"
+```
+
+**Try a fix.** Edit the two incomplete cancellation answers in `agenteval.config.mjs` or `demo_agent.py` so each mentions `Settings > Billing`. Leave the scenario and threshold alone. Rerun the command that generates the HTML and JSON reports. It should exit 0 with all nine attempts passing. The assertion checks for those words, so a real project should also test the behavior that matters to the customer.
+
+### Use a coding assistant
+
+Ask Codex, Claude Code or Cursor to help you interpret a local demo.
+
+> Compare the three cancellation answers in report.json with scenarios/cancel-subscription.yaml. Explain which answers missed the required instructions. Fix the mock agent and keep the tests unchanged. Run the suite again and show the new pass counts.
+
+Use a disposable demo folder for this exercise. Real JSON reports can include prompts, tool inputs and outputs. Review them before sharing with a service or publishing.
 
 ## Wrap your own agent
 
-The only integration point is an adapter: given an input, return an [AgentTrace](./concepts#agenttrace) describing what the agent did.
+Start a fresh project with the relevant package installed, or replace the demo configuration and move its sample scenarios out of `scenarios/`. The following templates assume you supply your agent function. For each input, return an [AgentTrace](./concepts#agenttrace) describing what the agent did.
 
 ### JavaScript / TypeScript
 
-Edit the scaffolded `agenteval.config.mjs`:
+Create or edit `agenteval.config.mjs` and import your own `myAgent`.
 
 ```js
 import { defineAdapter } from 'agenteval-core';
@@ -69,7 +90,7 @@ export default {
 
 ### Python
 
-Write `my_agent.py` using the `@agenteval.adapter` decorator:
+Write `my_agent.py` using the `@agenteval.adapter` decorator and import your own `run_my_agent`.
 
 ```python
 import agenteval
@@ -101,7 +122,7 @@ The engine spawns your script once per run, writes the input to stdin as JSON, a
 
 ## Write scenarios
 
-Scenarios are YAML files in `./scenarios/`, one per file: an input plus assertions about what a good answer looks like.
+Create `scenarios/refund.yaml`. Use the actual tool name and policy from your project.
 
 ```yaml
 id: refund-window
@@ -120,26 +141,59 @@ See the [assertion reference](/reference/assertions) for all 14 kinds.
 
 ## Run, gate, repeat
 
-```bash
-agenteval run                      # scorecard in the terminal
-agenteval run --html report.html   # plus the audit-ready HTML report
-agenteval baseline                 # save a known-good snapshot
-agenteval check                    # exit 1 if results regressed - wire into CI
+Run the suite first. When you have reviewed a good result, save a baseline and commit `agenteval.baseline.json` to the project. The `check` command compares new evaluations with that snapshot. Keep the snapshot fixed during CI.
+
+::: code-group
+
+```bash [Node / TypeScript]
+npx agenteval run --html report.html
+npx agenteval baseline
+npx agenteval check
+```
+
+```bash [Python]
+agenteval run --html report.html
+agenteval baseline
+agenteval check
+```
+
+:::
+
+A JavaScript project with a committed npm lockfile, AgentEval dependency, adapter and reviewed baseline can use the following GitHub Actions job. Use an offline adapter on untrusted pull requests. Keep provider credentials out of those jobs.
+
+```yaml
+name: Agent reliability
+on: [pull_request]
+permissions:
+  contents: read
+jobs:
+  regression:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: npm ci
+      - run: npx agenteval check
 ```
 
 ## Already collecting traces?
 
-You do not have to re-run your agent at all. Score traces you already have:
+Score recordings directly with the following command. Python users can omit `npx`.
 
 ```bash
-agenteval eval --traces traces.json ./scenarios --html report.html
+npx agenteval eval --traces traces.json ./scenarios --html replay.html
 # --format otel | langsmith for OpenTelemetry / LangSmith exports
 ```
 
-Each scenario replays as many runs as it has recorded traces with a matching `input.user_message`, so determinism is measured from what actually happened in your system. From Python, `agenteval.write_traces(traces, "traces.json")` produces the file.
+AgentEval groups recordings by exact `input.user_message`. With the original demo traces, the cancellation check still passes only once in three attempts, even after you fix the mock agent. That’s because replay scores the saved answers without calling the agent again.
+
+For your own data, supply an array of [AgentTrace](./concepts#agenttrace) objects. Python users can write the file with `agenteval.write_traces(traces, "traces.json")`. Keep real trace files out of version control.
 
 ## Next
 
+- [Coding agent evaluation preview](./coding-agents) for Codex and Claude Code
 - [Core concepts](./concepts) - the AgentTrace contract, adapters, and how determinism is computed
 - [Assertion reference](/reference/assertions) - all 14 assertion kinds with examples
 - [Configuration and CLI reference](/reference/config) - every config field and CLI flag
