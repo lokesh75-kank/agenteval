@@ -13,7 +13,10 @@ type Report = ReturnType<typeof summarize>;
 
 function checkText(c: Result) {
   const counts = c.passed === undefined ? '' : ' · ' + c.passed + ' passed, ' + c.failed + ' failed';
-  return c.id + ' · ' + (c.advisory ? 'advisory' : 'required') + ' · ' + c.reason + counts;
+  const detail = c.reason === 'protected-file-changed'
+    ? ' · A protected file changed. Review the diff and retry with the original checks.'
+    : '';
+  return c.id + ' · ' + (c.advisory ? 'advisory' : 'required') + ' · ' + c.reason + counts + detail;
 }
 
 function count(n: number, label: string) {

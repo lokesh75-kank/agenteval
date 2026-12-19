@@ -39,3 +39,13 @@ node node_modules/agenteval-core/dist/cli/index.js eval ./scenarios --traces tra
 For a configured live adapter use `run --runs 3` with the same report flags. For CI use `check` against a reviewed baseline. Only create or replace baselines when requested.
 
 Report passing attempts out of recorded attempts, the assertion that failed, and the smallest reproduction. A missing trace is missing evidence. A successful lookup alone cannot establish that the answer was useful. Keep the original assertions and thresholds when checking a proposed fix.
+
+## Check the example before suggesting it
+
+- **Replay.** The array below matches the cancellation scenario above. A missing tool call or missing navigation step fails this one-attempt check.
+- **Repeatability.** A JS adapter returns `{ input, finalText, toolCalls }`. Preserve the input. For a live test, set `passThreshold: 1` in the config if every attempt must pass. Read `report.scenarios[].perRun[]` in the JSON output for every failed assertion.
+- **Citations.** Use `asserts: [{ kind: quote_matches_source }]` with matching input and a trace containing `citations: [{ quote: "Ships tomorrow.", source: "Ships tomorrow. Tracking follows." }]`. The source is the actual original document text. Reject missing or empty quote/source pairs before scoring when the task requires evidence. The assertion alone permits zero pairs. It tests textual overlap, not entailment.
+
+```json
+[{"input":{"user_message":"How do I cancel my subscription?"},"finalText":"Open Settings > Billing.","toolCalls":[{"name":"search_kb","input":{}}]}]
+```

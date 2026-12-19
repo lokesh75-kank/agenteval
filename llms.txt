@@ -1,11 +1,13 @@
 # AgentEval
 
-> Reliability and audit-ready testing for LLM agents. Wrap any agent, assert its behavior, run N times to measure determinism (flakiness), check that claims are grounded in citations, and emit an audit-ready reliability report. Built for regulated and high-stakes domains (health, fintech, legal, compliance). Engine: TypeScript, ESM, Node >= 20 (npm: agenteval-core). Python bridge on PyPI: agenteval-python (same CLI; agents in any language run as subprocesses). MIT.
+> Test LLM agents with agenteval-core (npm) or agenteval-python (PyPI). Check tool calls, responses and citations, replay saved traces and verify coding changes. Node.js 20+ is required.
 
-## What it is
-- Like unit tests + a crash-test rating for AI agents.
-- Three eval layers: deterministic structural assertions, grounding/citation validation, and an optional LLM-as-judge with self-consistency.
-- Differentiators vs other eval tools: determinism/flakiness scoring across N runs, grounding/auditability, and an audit-ready report (HTML). Plugs into existing traces (OpenTelemetry, LangSmith) and ships an MCP server.
+## Runnable examples
+
+- [Verify a coding fix offline](https://lokesh75-kank.github.io/agenteval/guide/verify-fix.html) — Run a failing test, detect a changed test and verify the fix.
+- [Replay LangGraph traces in CI](https://lokesh75-kank.github.io/agenteval/guide/langgraph-replay.html) — Check the tool arguments and final answer without calling a model.
+- [Test OpenAI Agents SDK responses](https://lokesh75-kank.github.io/agenteval/guide/openai-agents.html) — Run one scenario three times and find the failed attempt.
+- [Check Claude citations](https://lokesh75-kank.github.io/agenteval/guide/claude-citations.html) — Compare cited text with the original documents and reject missing evidence.
 
 ## Install
 - Node/TS: `npm install agenteval-core`

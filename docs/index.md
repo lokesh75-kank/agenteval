@@ -1,39 +1,39 @@
----
-layout: home
+# AgentEval
 
-hero:
-  name: AgentEval
-  text: Will your agent pass again?
-  tagline: Run a task several times. Check the answers, tool calls and citations. See which attempts passed and why.
-  actions:
-    - theme: brand
-      text: Try it in your browser
-      link: /guide/demo
-    - theme: alt
-      text: Install locally
-      link: /guide/getting-started
-    - theme: alt
-      text: Coding agents (preview)
-      link: /guide/coding-agents
-    - theme: alt
-      text: GitHub
-      link: https://github.com/lokesh75-kank/agenteval
+Test an agent’s tool calls, answers and citations. Replay saved traces or run the same scenario several times. For coding assistants, run independent checks on the files they changed.
 
-features:
-  - title: Measure repeatability
-    details: Run the same scenario three times. AgentEval reports the fraction of attempts that met your checks.
-  - title: Use existing traces
-    details: Replay recorded attempts from OpenTelemetry or LangSmith without calling a model again.
-  - title: Check the evidence
-    details: Test whether the agent called the right tools and whether its citations match the sources you provide.
-  - title: Review a change
-    details: Open a self-contained HTML report or compare a fresh run with a saved baseline in CI.
----
+## Verify a fix locally
 
-## One cancellation question, three answers
+Start in an empty directory with Node.js 20+ and Git on macOS or Linux. This example uses a scripted assistant and a real Node test. It runs offline after installation.
 
-Each demo trace records a policy lookup. Only one answer tells the customer to go to **Settings > Billing**. The other two miss a required step.
+```sh
+npm install --save-dev agenteval-core
+node node_modules/agenteval-core/examples/verify-fix.mjs
+```
 
-![The demo report shows a 1/3 cancellation pass rate and two passing scenarios](./assets/report-screenshot.png)
+```text
+Scripted claim: “Fixed.”  Original check: answer() === 42
+FAILED      answer() still returns 1 (exit 1)
+UNVERIFIED  The protected test changed (exit 1)
+PASSED      answer() returns 42 with the original test (exit 0)
+```
 
-[Try it with JavaScript or Python](./guide/getting-started) without API keys, or [replay four real browser agent attempts](./case-studies/25-percent-determinism).
+The middle attempt edits the test to expect 1. AgentEval catches the edit before running it. The script exits 0 when all three outcomes match.
+
+[Source](https://github.com/lokesh75-kank/agenteval/blob/main/examples/verify-fix.mjs) · [Test and policy](https://github.com/lokesh75-kank/agenteval/tree/main/examples/coding-agent) · [CLI reference](./reference/config) · [Configuration](./guide/coding-agents#set-the-verification-policy)
+
+## Examples
+
+- [Verify a coding fix offline](./guide/verify-fix) — Run a failing test, detect a changed test and verify the fix.
+- [Replay LangGraph traces in CI](./guide/langgraph-replay) — Check the tool arguments and final answer without calling a model.
+- [Test OpenAI Agents SDK responses](./guide/openai-agents) — Run one scenario three times and find the failed attempt.
+- [Check Claude citations](./guide/claude-citations) — Compare cited text with the original documents and reject missing evidence.
+
+[Interactive demo](./guide/demo) · [Sample report](https://github.com/lokesh75-kank/agenteval/blob/main/launch/demo-report.html)
+
+## Use your own project
+
+- [Wrap a JavaScript or Python agent](./guide/getting-started)
+- [Run checks on Codex or Claude Code changes](./guide/coding-agents)
+- [Choose assertions](./reference/assertions)
+- [Replay four browser attempts](./case-studies/25-percent-determinism)

@@ -2,6 +2,8 @@
 
 Give your coding assistant a repeatable way to test an agent’s behavior. The **test-agent-reliability** skill shows it how to replay recorded answers, check tool calls and measure inconsistent responses with AgentEval. The skill is a set of instructions. You can use the CLI independently.
 
+You can also use the CLI directly. [Replay a saved LangGraph trace](./langgraph-replay), [check repeated answers](./openai-agents) or [verify cited text](./claude-citations).
+
 ## Add the project skill
 
 Review [SKILL.md](https://github.com/lokesh75-kank/agenteval/blob/main/skills/test-agent-reliability/SKILL.md) and the [skills CLI](https://github.com/vercel-labs/skills) before installation. Run from the project where you want to use it. The command below targets both assistants in the current project. Omit the flag for a client you do not use.

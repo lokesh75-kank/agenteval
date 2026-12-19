@@ -3,7 +3,8 @@
 // strings. Kept separate so the console and HTML renderers describe assertions
 // and grounding identically.
 
-import type { Assertion, AssertionResult, ScenarioRunSummary, SuiteReport } from '../core/types.js';
+import { NO_QUOTES, NO_REFS } from '../assertions/index.js';
+import type { Assertion, AssertionResult, SuiteReport } from '../core/types.js';
 
 /**
  * A compact, human-readable label for an assertion. Used in failing-assertion
@@ -59,33 +60,28 @@ export function isGroundingAssertion(a: Assertion): boolean {
   return GROUNDING_KINDS.has(a.kind);
 }
 
-/**
- * The grounding pass rate across the whole suite, or undefined if no scenario
- * exercised a grounding assertion. Computed over the representative (first) run
- * of each scenario so it reflects the attested behaviour, not flaky retries.
- */
+export function skippedGrounding(result: AssertionResult): boolean {
+  return result.pass && (
+    (result.assertion.kind === 'quote_matches_source' && result.detail === NO_QUOTES) ||
+    (result.assertion.kind === 'citations_resolve' && result.detail === NO_REFS)
+  );
+}
+
+/** Count checks across all attempts, excluding unavailable or empty evidence. */
 export function groundingPassRate(report: SuiteReport): number | undefined {
   let total = 0;
   let passing = 0;
-  for (const s of report.scenarios) {
-    const rep = representativeRun(s);
-    if (!rep) continue;
-    for (const ar of rep.assertions) {
-      if (!isGroundingAssertion(ar.assertion)) continue;
-      total += 1;
-      if (ar.pass) passing += 1;
+  for (const scenario of report.scenarios) {
+    for (const run of scenario.perRun) {
+      if (run.trace.error) continue;
+      for (const result of run.assertions) {
+        if (!isGroundingAssertion(result.assertion) || skippedGrounding(result)) continue;
+        total++;
+        if (result.pass) passing++;
+      }
     }
   }
-  if (total === 0) return undefined;
-  return passing / total;
-}
-
-/**
- * The run we treat as the representative run for a scenario: the first run if
- * present. Determinism across all runs is reported separately.
- */
-export function representativeRun(s: ScenarioRunSummary): ScenarioRunSummary['perRun'][number] | undefined {
-  return s.perRun[0];
+  return total ? passing / total : undefined;
 }
 
 /** The failing assertion results for a given run, with a stable order. */

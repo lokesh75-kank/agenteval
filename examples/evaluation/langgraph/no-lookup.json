@@ -1,0 +1,6 @@
+[
+  { "messages": [
+    { "type": "human", "content": "Can I get a refund?" },
+    { "type": "ai", "content": "You have 30 days." }
+  ] }
+]

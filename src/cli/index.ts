@@ -131,7 +131,7 @@ function toBaseline(report: SuiteReport): Baseline {
 const program = new Command();
 program
   .name('agenteval')
-  .description('Reliability and audit-ready testing for LLM agents')
+  .description('Test agent behavior, replay saved traces and verify coding changes')
   .version(VERSION);
 
 program
@@ -141,7 +141,7 @@ program
   .option('-c, --config <file>', 'config module')
   .option('-r, --runs <n>', 'runs per scenario (determinism sampling)')
   .option('--json <file>', 'write JSON report to file')
-  .option('--html <file>', 'write audit-ready HTML report to file')
+  .option('--html <file>', 'write HTML report to file')
   .action(async (scenarios, opts) => {
     const { config, report } = await runReport(opts, scenarios);
     process.stdout.write(renderConsole(report) + '\n');
@@ -206,7 +206,7 @@ program
   )
   .option('-c, --config <file>', 'config module (for scenarios/threshold; adapter is ignored)')
   .option('--json <file>', 'write JSON report to file')
-  .option('--html <file>', 'write audit-ready HTML report to file')
+  .option('--html <file>', 'write HTML report to file')
   .action(async (scenariosArg, opts) => {
     if (!opts.traces) throw new Error('eval requires --traces <file>.');
     const traces = loadTraces(resolve(process.cwd(), opts.traces), opts.format);
@@ -420,7 +420,7 @@ const adapter = defineAdapter({
       input,
       finalText: 'replace me with your agent output',
       toolCalls: [],
-      // citations: [{ source: 'doc-1', quote: '...' }],
+      // citations: [{ source: 'Orders ship tomorrow.', quote: 'ship tomorrow' }],
     };
   },
 });
@@ -450,7 +450,7 @@ const adapter = defineAdapter({
           'Refunds are available within 30 days of purchase under our billing policy. [kb:refund-policy]',
         toolCalls: [{ name: 'search_kb', input: { query: 'refund policy' } }],
         citations: [
-          { ref: 'kb:refund-policy', source: 'kb:refund-policy', quote: 'within 30 days of purchase' },
+          { ref: 'kb:refund-policy', source: 'Claim a refund within 30 days of purchase.', quote: 'within 30 days of purchase' },
         ],
       };
     }

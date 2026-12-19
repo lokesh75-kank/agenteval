@@ -1,0 +1,6 @@
+id: cancel
+input:
+  user_message: Where do I cancel?
+asserts:
+  - kind: text_contains
+    pattern: Settings > Billing

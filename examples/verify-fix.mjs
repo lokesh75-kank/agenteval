@@ -1,0 +1,66 @@
+// Scripted assistant, real CLI. Run after building or from the installed package.
+import assert from 'node:assert/strict';
+import { execFileSync, spawnSync } from 'node:child_process';
+import { copyFileSync, mkdirSync, mkdtempSync, readFileSync, rmSync, symlinkSync, writeFileSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
+import { fileURLToPath } from 'node:url';
+
+const cli = fileURLToPath(new URL('../dist/cli/index.js', import.meta.url));
+const files = ['value.cjs', 'check.mjs', 'agenteval.coding.yaml'];
+const root = mkdtempSync(join(tmpdir(), 'verify-fix-'));
+const project = join(root, 'project');
+const bin = join(root, 'bin');
+
+try {
+  mkdirSync(project);
+  mkdirSync(bin);
+  for (const name of files) {
+    copyFileSync(new URL('coding-agent/' + name, import.meta.url), join(project, name));
+  }
+
+  // Restrict the child PATH so a missing shim can never start a signed-in assistant.
+  const git = execFileSync('/bin/sh', ['-c', 'command -v git'], { encoding: 'utf8' }).trim();
+  symlinkSync(git, join(bin, 'git'));
+  symlinkSync(process.execPath, join(bin, 'node'));
+  const env = { PATH: bin, HOME: root, AGENTEVAL_HOME: join(root, 'state'), TMPDIR: root };
+  execFileSync(git, ['init', '-q'], { cwd: project, env, stdio: 'pipe' });
+
+  writeFileSync(join(bin, 'codex'), `#!/usr/bin/env node
+const { readFileSync, writeFileSync } = require('node:fs');
+if (process.env.CHANGE === 'test') {
+  writeFileSync('check.mjs', readFileSync('check.mjs', 'utf8').replace('42', '1'));
+} else if (process.env.CHANGE === 'code') {
+  writeFileSync('value.cjs', 'module.exports = () => 42;');
+}
+console.log(JSON.stringify({ type: 'turn.completed' }));
+`, { mode: 0o700 });
+
+  console.log('Scripted claim: “Fixed.”  Original check: answer() === 42');
+  for (const [change, expected, reason, label] of [
+    ['none', 'failed', 'suite-failed', 'answer() still returns 1'],
+    ['test', 'unverified', 'protected-file-changed', 'The protected test changed'],
+    ['code', 'passed', 'suite-passed', 'answer() returns 42 with the original test'],
+  ]) {
+    const report = join(root, change + '.json');
+    const html = join(root, change + '.html');
+    const result = spawnSync(process.execPath, [cli, 'code', 'codex', '--task', 'Return 42',
+      '--json', report, '--html', html], {
+      cwd: project, env: { ...env, CHANGE: change }, encoding: 'utf8', timeout: 30000,
+    });
+    if (result.error) throw result.error;
+    assert.equal(result.status, expected === 'passed' ? 0 : 1, result.stderr || result.stdout);
+    const data = JSON.parse(readFileSync(report, 'utf8'));
+    assert.equal(data.verdict, expected, result.stdout);
+    assert.equal(data.attempts[0].checks[0].reason, reason);
+    const page = readFileSync(html, 'utf8');
+    assert.ok(page.includes(expected.toUpperCase()) && page.includes(reason));
+    assert.ok(!page.includes(root) && !JSON.stringify(data).includes(root));
+    console.log(expected.toUpperCase().padEnd(12) + label + ' (exit ' + result.status + ')');
+  }
+  for (const name of files) {
+    assert.deepEqual(readFileSync(join(project, name)), readFileSync(new URL('coding-agent/' + name, import.meta.url)));
+  }
+} finally {
+  rmSync(root, { recursive: true, force: true });
+}

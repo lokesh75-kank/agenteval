@@ -1,16 +1,35 @@
 # AgentEval
 
-[![CI](https://github.com/lokesh75-kank/agenteval/actions/workflows/ci.yml/badge.svg)](https://github.com/lokesh75-kank/agenteval/actions/workflows/ci.yml)
-[![npm](https://img.shields.io/npm/v/agenteval-core.svg)](https://www.npmjs.com/package/agenteval-core)
-[![npm downloads](https://img.shields.io/npm/dm/agenteval-core.svg)](https://www.npmjs.com/package/agenteval-core)
-[![PyPI](https://img.shields.io/pypi/v/agenteval-python.svg)](https://pypi.org/project/agenteval-python/)
-[![PyPI downloads](https://static.pepy.tech/badge/agenteval-python)](https://pepy.tech/project/agenteval-python)
-[![docs](https://img.shields.io/badge/docs-lokesh75--kank.github.io%2Fagenteval-blue)](https://lokesh75-kank.github.io/agenteval/)
-[![license](https://img.shields.io/npm/l/agenteval-core.svg)](./LICENSE)
+Test an agent’s tool calls, answers and citations. Replay saved traces or run the same scenario several times. For coding assistants, run independent checks on the files they changed.
 
-**How often does your agent get the same task right?** AgentEval runs a scenario several times, checks the agent’s answers, tool calls and citations, and reports how many attempts passed. Use the CLI to catch regressions in CI or replay traces you already have.
+## Verify a fix locally
 
-[Interactive demo](https://lokesh75-kank.github.io/agenteval/guide/demo.html) · [Getting started](https://lokesh75-kank.github.io/agenteval/guide/getting-started) · [Python](#python) · [30-second video](https://github.com/lokesh75-kank/agenteval/blob/main/launch/demo.mp4) · [Sample HTML report](https://github.com/lokesh75-kank/agenteval/blob/main/launch/demo-report.html) · [Coding agent evaluation preview](https://lokesh75-kank.github.io/agenteval/guide/coding-agents.html)
+Start in an empty directory with Node.js 20+ and Git on macOS or Linux. This example uses a scripted assistant and a real Node test. It runs offline after installation.
+
+```sh
+npm install --save-dev agenteval-core
+node node_modules/agenteval-core/examples/verify-fix.mjs
+```
+
+```text
+Scripted claim: “Fixed.”  Original check: answer() === 42
+FAILED      answer() still returns 1 (exit 1)
+UNVERIFIED  The protected test changed (exit 1)
+PASSED      answer() returns 42 with the original test (exit 0)
+```
+
+The middle attempt edits the test to expect 1. AgentEval catches the edit before running it. The script exits 0 when all three outcomes match.
+
+[Source](https://github.com/lokesh75-kank/agenteval/blob/main/examples/verify-fix.mjs) · [Test and policy](https://github.com/lokesh75-kank/agenteval/tree/main/examples/coding-agent) · [CLI reference](https://lokesh75-kank.github.io/agenteval/reference/config.html) · [Configuration](https://lokesh75-kank.github.io/agenteval/guide/coding-agents.html#set-the-verification-policy)
+
+## Examples
+
+- [Verify a coding fix offline](https://lokesh75-kank.github.io/agenteval/guide/verify-fix.html) — Run a failing test, detect a changed test and verify the fix.
+- [Replay LangGraph traces in CI](https://lokesh75-kank.github.io/agenteval/guide/langgraph-replay.html) — Check the tool arguments and final answer without calling a model.
+- [Test OpenAI Agents SDK responses](https://lokesh75-kank.github.io/agenteval/guide/openai-agents.html) — Run one scenario three times and find the failed attempt.
+- [Check Claude citations](https://lokesh75-kank.github.io/agenteval/guide/claude-citations.html) — Compare cited text with the original documents and reject missing evidence.
+
+[JavaScript and Python quickstart](https://lokesh75-kank.github.io/agenteval/guide/getting-started.html) · [Interactive demo](https://lokesh75-kank.github.io/agenteval/guide/demo.html) · [30-second walkthrough](https://github.com/lokesh75-kank/agenteval/blob/main/launch/demo.mp4) · [Sample report](https://github.com/lokesh75-kank/agenteval/blob/main/launch/demo-report.html)
 
 ## Use AgentEval with a coding assistant
 
@@ -56,6 +75,8 @@ Paste this into Codex, Claude Code or Cursor in the disposable demo directory.
 To test your own agent, replace the demo adapter and examples with [one scenario from your project](https://lokesh75-kank.github.io/agenteval/guide/getting-started#wrap-your-own-agent). To score previous runs, [replay recorded traces](#ingest-existing-traces). Review reports before sharing them, especially JSON files with raw traces.
 
 ## Install
+
+[agenteval-core on npm](https://www.npmjs.com/package/agenteval-core) · [agenteval-python on PyPI](https://pypi.org/project/agenteval-python/) · [CI runs](https://github.com/lokesh75-kank/agenteval/actions/workflows/ci.yml)
 
 ```bash
 npm install agenteval-core
@@ -136,7 +157,7 @@ npx agenteval eval --traces traces.json ./scenarios   # score pre-recorded trace
 
 The CLI loads `agenteval.config.mjs` (or a declarative `agenteval.config.yaml` - see "Python" below), which provides your `adapter` and options. An adapter is either JS code (`{ run }`) or a subprocess in any language (`{ command, args }`).
 
-### Coding assistant preview in 0.4.0
+### Coding assistant preview
 
 Use a trusted Git project on macOS or Linux. Read the [coding guide](https://lokesh75-kank.github.io/agenteval/guide/coding-agents.html) and review your `agenteval.coding.yaml` commands first. Each managed trial sends the task and project context to the signed-in assistant and may incur charges. The temporary copy protects your working files but provides no security boundary.
 
@@ -244,7 +265,7 @@ recorded messages so the replay can match it to a scenario.
 For an MCP client with Node.js 20 or newer, use this command and arguments to start the published server over stdio. The explicit executable selects the MCP server from the two commands included in the package.
 
 ```sh
-npx --yes --package @modelcontextprotocol/sdk@1.32.3 --package agenteval-core@0.4.0 agenteval-mcp
+npx --yes --package @modelcontextprotocol/sdk@1.32.3 --package agenteval-core@0.4.1 agenteval-mcp
 ```
 
 Install the optional SDK alongside the engine to expose `evaluate_agent`, `check_grounding` and `get_report` to an MCP client. The server communicates over standard input and output.
@@ -268,7 +289,11 @@ See [AGENTS.md](./AGENTS.md) for the canonical integration pattern (written for 
 
 ## Roadmap
 
-Near-term direction, tracked in issues:
+- Compare explicit completion claims with check results, link README badges to evidence for a specific revision and add a read-only `doctor` command.
+- Generate a local weekly summary of verified attempts with optional, previewable sharing.
+- Collect reproducible failure cases, then use them for comparisons with the same test suite and time budget.
+
+### Related issues
 
 - [Expand the regulated scenario set into a real benchmark](https://github.com/lokesh75-kank/agenteval/issues/2)
 - [More LLM-judge providers + an offline/heuristic judge](https://github.com/lokesh75-kank/agenteval/issues/4)

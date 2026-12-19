@@ -1,0 +1,10 @@
+[
+  { "messages": [
+    { "type": "human", "content": "Can I get a refund?" },
+    { "type": "ai", "content": "", "tool_calls": [
+      { "name": "lookup_policy", "args": { "topic": "refund" }, "id": "call_1" }
+    ] },
+    { "type": "tool", "name": "lookup_policy", "tool_call_id": "call_1", "content": "30 days" },
+    { "type": "ai", "content": "You have 30 days." }
+  ] }
+]

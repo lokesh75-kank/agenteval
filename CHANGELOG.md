@@ -4,6 +4,13 @@ All notable changes to this project are documented here. The format follows
 [Keep a Changelog](https://keepachangelog.com/), and the project aims to follow
 [Semantic Versioning](https://semver.org/).
 
+## [0.4.1]
+
+- Include offline examples for a protected test change, LangGraph replay, repeated OpenAI Agents SDK responses and Claude document citations in the npm package.
+- Show failed attempts after the first run in terminal and HTML reports. Compute grounding across runs and exclude errored runs and empty citation checks. Scenario thresholds and JSON output are unchanged.
+- Explain how to recover when a protected file changes during a coding trial.
+- Link the examples from the README, documentation index and assistant integration instructions.
+
 ## [0.4.0]
 
 ### Added

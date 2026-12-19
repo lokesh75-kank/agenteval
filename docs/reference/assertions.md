@@ -148,3 +148,5 @@ For every trace citation carrying both a `quote` and a `source` body, the quote 
 ```yaml
 - kind: quote_matches_source
 ```
+
+When citations are required, reject missing quotes or source text in your adapter. See [Check Claude citations](../guide/claude-citations) for a complete example. The grounding percentage covers checks across all runs, excluding errored runs, empty quote checks and empty citation resolution checks. The HTML report displays those empty checks as `N/A`.

@@ -15,7 +15,7 @@ import {
   isGroundingAssertion,
   pct,
   pct1,
-  representativeRun,
+  skippedGrounding,
 } from './describe.js';
 
 /** Optional document metadata stamped onto the report header. */
@@ -157,9 +157,9 @@ function overallDeterminism(report: SuiteReport): number {
 /** A short prose sentence under the summary cards. No em dashes by design. */
 function summaryProse(report: SuiteReport, overall: number, grounding: number | undefined): string {
   if (report.totalScenarios === 0) {
-    return 'No scenarios were evaluated. Add scenarios and re-run to produce an report.';
+    return 'No scenarios were evaluated. Add scenarios and re-run to produce a report.';
   }
-  const base = `${report.passingScenarios} of ${report.totalScenarios} scenarios met all assertions, with ${pct1(overall)} mean determinism across repeated runs.`;
+  const base = `${report.passingScenarios} of ${report.totalScenarios} scenarios met their pass threshold, with ${pct1(overall)} mean determinism across repeated runs.`;
   if (grounding === undefined) return base;
   return `${base} Grounding checks passed at ${pct(grounding)}.`;
 }
@@ -178,30 +178,33 @@ function card(label: string, value: string, tone: 'ok' | 'warn' | 'bad'): string
 
 /** One evidence-table row for a scenario, including its assertion breakdown. */
 function scenarioRow(s: ScenarioRunSummary): string {
-  const rep = representativeRun(s);
   const status = s.pass
     ? '<span class="pill pill-ok">PASS</span>'
     : '<span class="pill pill-bad">FAIL</span>';
 
   const det = `${pct(s.determinism)} <span class="sub">${s.passingRuns}/${s.totalRuns}</span>`;
 
-  const assertions = rep ? assertionList(rep.assertions) : '<span class="sub">no run captured</span>';
-
-  let judgeCell = '<span class="sub">n/a</span>';
-  if (rep?.judge) {
-    const j = rep.judge;
-    const jpill = j.pass ? 'pill-ok' : 'pill-bad';
-    const verdict = j.pass ? 'PASS' : 'FAIL';
-    judgeCell = `<span class="pill ${jpill}">${verdict}</span> <span class="sub">${j.passingVotes}/${j.votes} votes</span>`;
-    if (j.detail) judgeCell += `<div class="detail">${esc(j.detail)}</div>`;
-  }
-
-  const errorRow = rep?.trace.error
-    ? `<div class="errline">run error: ${esc(rep.trace.error)}</div>`
-    : '';
+  // Keep all failures visible, including those after a successful first run.
+  const evidence = s.perRun.map((run, index) => ({ run, index })).filter(({ run }) =>
+    !run.pass || run.assertions.some(skippedGrounding));
+  if (!evidence.length && s.perRun[0]) evidence.push({ run: s.perRun[0], index: 0 });
+  const assertions = evidence.map(({ run, index }) => {
+    const label = s.perRun.length > 1 ? `<strong>Run ${index + 1}</strong>` : '';
+    const error = run.trace.error ? `<div class="errline">run error: ${esc(run.trace.error)}</div>` : '';
+    return label + error + assertionList(run.assertions, Boolean(run.trace.error));
+  }).join('') || '<span class="sub">no run captured</span>';
+  const judgeCell = evidence.map(({ run, index }) => {
+    const j = run.judge;
+    if (!j) return '';
+    const label = s.perRun.length > 1 ? 'Run ' + (index + 1) + ' ' : '';
+    const pill = j.pass ? 'pill-ok' : 'pill-bad';
+    const detail = j.detail ? `<div class="detail">${esc(j.detail)}</div>` : '';
+    return `<div>${label}<span class="pill ${pill}">${j.pass ? 'PASS' : 'FAIL'}</span> ` +
+      `<span class="sub">${j.passingVotes}/${j.votes} votes</span>${detail}</div>`;
+  }).join('') || '<span class="sub">n/a</span>';
 
   return `        <tr>
-          <td class="scn"><code>${esc(s.scenarioId)}</code>${errorRow}</td>
+          <td class="scn"><code>${esc(s.scenarioId)}</code></td>
           <td>${status}</td>
           <td>${det}</td>
           <td>${assertions}</td>
@@ -210,10 +213,13 @@ function scenarioRow(s: ScenarioRunSummary): string {
 }
 
 /** Render the per-assertion list inside an evidence cell. */
-function assertionList(results: readonly AssertionResult[]): string {
+function assertionList(results: readonly AssertionResult[], errored: boolean): string {
   if (results.length === 0) return '<span class="sub">none</span>';
   const items = results
     .map((r) => {
+      if (skippedGrounding(r) || (errored && r.pass)) {
+        return `<li><span class="sub">N/A</span> ${esc(describeAssertion(r.assertion))}</li>`;
+      }
       const mark = r.pass ? '<span class="ok">PASS</span>' : '<span class="bad">FAIL</span>';
       const grounded = isGroundingAssertion(r.assertion) ? ' <span class="tag">grounding</span>' : '';
       const detail = r.detail && !r.pass ? `<div class="detail">${esc(r.detail)}</div>` : '';

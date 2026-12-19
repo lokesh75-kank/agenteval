@@ -95,14 +95,14 @@ Existing files are left untouched.
 
 ### `agenteval run`
 
-Run scenarios and print the scorecard. Exit code 1 if any scenario fails.
+Run scenarios and print the scorecard. Exit code 1 if any scenario fails. Terminal and HTML output include each failed attempt, even when enough other attempts passed to meet the threshold. The JSON report stores all attempts in `scenarios[].perRun`.
 
 | Flag | Effect |
 |---|---|
 | `-c, --config <file>` | Config module (default: auto-discovered) |
 | `-r, --runs <n>` | Runs per scenario, overrides config |
 | `--json <file>` | Write the JSON report |
-| `--html <file>` | Write the audit-ready HTML report |
+| `--html <file>` | Write a self-contained HTML report |
 
 ### `agenteval baseline`
 
@@ -136,4 +136,4 @@ Traces file shapes: a JSON array (or `{ "traces": [...] }`). For `otel`, each el
 
 ## Python CLI
 
-`pip install agenteval-python` installs the same `agenteval` CLI (a passthrough to the pinned npm engine via npx; Node >= 20 required). All commands and flags above work identically. `AGENTEVAL_ENGINE_VERSION` overrides the pinned engine version if you need to test against a different release.
+`pip install agenteval-python` installs the same `agenteval` CLI (a passthrough to the pinned npm engine via npx; Node >= 20 required). The bridge currently pins engine 0.3.0. Check the engine version before using newer formats such as LangGraph. `AGENTEVAL_ENGINE_VERSION` overrides the pinned engine version if you need to test against a different release.

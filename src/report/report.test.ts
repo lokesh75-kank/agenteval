@@ -80,7 +80,7 @@ describe('renderConsole', () => {
     // flaky scenario passed 1 of 2 runs => 50% determinism
     expect(out).toContain('determinism 50%');
     expect(out).toContain('determinism 100%');
-    // failing-assertion details from the representative (first) run
+    // Failed assertions identify the relevant check.
     expect(out).toContain('tool_called: lookup_regulation');
     expect(out).toContain('never invoked');
     expect(out).toContain('citations_resolve');
@@ -225,5 +225,45 @@ describe('renderHtml', () => {
     expect(html).toContain('got &lt;b&gt;bad&lt;/b&gt; &amp; worse');
     // the only <script tokens present must be escaped, never a real tag
     expect(html).not.toContain('<script>x</script>');
+  });
+});
+
+describe('evidence across repeated runs', () => {
+  it('shows later failures even when the scenario meets its threshold', () => {
+    const bad = failingRun('repeat');
+    bad.trace = trace();
+    const report = makeReport();
+    report.scenarios = [summary({
+      scenarioId: 'repeat', pass: true,
+      perRun: [passingRun('repeat'), bad, passingRun('repeat'), bad],
+    })];
+    report.totalScenarios = report.passingScenarios = 1;
+    for (const output of [renderConsole(report), renderHtml(report)]) {
+      expect(output).toContain('Run 2');
+      expect(output).toContain('Run 4');
+      expect(output.match(/never invoked/g)).toHaveLength(2);
+      expect(output).toContain('50%');
+    }
+    expect(renderConsole(report)).toContain('grounding 50%');
+    expect(renderHtml(report)).toContain('Grounding checks passed at 50%');
+  });
+
+  it('does not count missing evidence or an adapter error as a grounding success', async () => {
+    const { runSuite } = await import('../core/runner.js');
+    const report = await runSuite({ async run() { return trace(); } }, [{
+      id: 'missing', input: trace().input,
+      asserts: [{ kind: 'quote_matches_source' }, { kind: 'citations_resolve' }],
+    }], { runs: 1 });
+    expect(report.passingScenarios).toBe(1); // both assertions are conditional
+    expect(renderConsole(report)).toContain('no quoted citations to verify');
+    expect(renderConsole(report)).not.toContain('grounding 100%');
+    expect(renderHtml(report)).toContain('N/A');
+    expect(renderHtml(report)).not.toContain('Grounding pass rate');
+    const failed = await runSuite({ async run() { throw new Error('No source'); } }, [{
+      id: 'error', input: trace().input, asserts: [{ kind: 'every_claim_has_citation' }],
+    }], { runs: 1 });
+    expect(failed.passingScenarios).toBe(0);
+    expect(renderHtml(failed)).not.toContain('Grounding pass rate');
+    expect(renderConsole(failed)).toContain('No source');
   });
 });

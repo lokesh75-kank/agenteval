@@ -3,7 +3,7 @@ import { defineConfig } from 'vitepress';
 export default defineConfig({
   title: 'AgentEval',
   description:
-    'Reliability and audit-ready testing for LLM agents: determinism scoring, grounding checks, audit-ready reports.',
+    'Replay agent traces, test tool calls and citations, and verify coding changes in CI.',
   base: '/agenteval/',
   lastUpdated: true,
   sitemap: { hostname: 'https://lokesh75-kank.github.io/agenteval/' },
@@ -23,6 +23,15 @@ export default defineConfig({
           { text: 'Skill for coding assistants', link: '/guide/agent-skill' },
           { text: 'Coding agents (preview)', link: '/guide/coding-agents' },
           { text: 'Core concepts', link: '/guide/concepts' },
+        ],
+      },
+      {
+        text: 'Examples',
+        items: [
+          { text: 'Verify a coding fix offline', link: '/guide/verify-fix' },
+          { text: 'Replay LangGraph traces in CI', link: '/guide/langgraph-replay' },
+          { text: 'Test OpenAI Agents SDK responses', link: '/guide/openai-agents' },
+          { text: 'Check Claude citations', link: '/guide/claude-citations' },
         ],
       },
       {

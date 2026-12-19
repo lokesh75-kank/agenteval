@@ -9,7 +9,7 @@ import {
   groundingPassRate,
   pct,
   pct1,
-  representativeRun,
+  skippedGrounding,
 } from './describe.js';
 
 /**
@@ -33,19 +33,24 @@ export function renderConsole(report: SuiteReport): string {
     const det = pct(s.determinism);
     lines.push(`${status} ${s.scenarioId}  (determinism ${det}, ${s.passingRuns}/${s.totalRuns} runs)`);
 
-    const rep = representativeRun(s);
-    if (rep) {
+    for (const [index, run] of s.perRun.entries()) {
+      const skipped = run.assertions.filter(skippedGrounding);
+      if (run.pass && !skipped.length) continue;
+      if (s.perRun.length > 1) lines.push('       Run ' + (index + 1));
       // Surface a run-level error first; it explains downstream failures.
-      if (rep.trace.error) {
-        lines.push(`       error: ${truncate(rep.trace.error, 200)}`);
+      if (run.trace.error) {
+        lines.push(`       error: ${truncate(run.trace.error, 200)}`);
       }
-      for (const ar of failingAssertions(rep.assertions)) {
+      for (const ar of skipped) {
+        lines.push('       - ' + describeAssertion(ar.assertion) + ' (' + ar.detail + ')');
+      }
+      for (const ar of failingAssertions(run.assertions)) {
         const label = describeAssertion(ar.assertion);
         const detail = ar.detail ? ` - ${truncate(ar.detail, 160)}` : '';
         lines.push(`       x ${label}${detail}`);
       }
-      if (rep.judge && !rep.judge.pass) {
-        const j = rep.judge;
+      if (run.judge && !run.judge.pass) {
+        const j = run.judge;
         const detail = j.detail ? ` - ${truncate(j.detail, 160)}` : '';
         lines.push(`       x judge: ${j.passingVotes}/${j.votes} votes${detail}`);
       }

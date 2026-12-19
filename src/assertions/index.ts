@@ -30,6 +30,11 @@ export interface AssertionContext {
   knownSources?: Iterable<string>;
 }
 
+// These checks are conditional. An empty input satisfies the assertion but
+// supplies no evidence for the grounding percentage in a report.
+export const NO_QUOTES = 'no quoted citations to verify';
+export const NO_REFS = 'no citations to resolve';
+
 /** Evaluate every assertion against the trace, preserving order. */
 export function evaluateAssertions(
   trace: AgentTrace,
@@ -216,7 +221,7 @@ function evaluateOne(
       const { refs } = parseCitations(trace.finalText);
       if (refs.length === 0) {
         // Nothing claimed -> nothing can be unresolved.
-        return { assertion: a, pass: true, detail: 'no citations to resolve' };
+        return { assertion: a, pass: true, detail: NO_REFS };
       }
       const known = ctx?.knownSources ?? knownIdsFromTrace(trace);
       const { resolved, unresolved } = resolveCitations(refs, known);
@@ -240,7 +245,7 @@ function evaluateOne(
           c.source.length > 0,
       );
       if (checkable.length === 0) {
-        return { assertion: a, pass: true, detail: 'no quoted citations to verify' };
+        return { assertion: a, pass: true, detail: NO_QUOTES };
       }
       const mismatches = checkable
         .map((c) => ({ c, result: quoteMatchesSource(c.quote, c.source) }))

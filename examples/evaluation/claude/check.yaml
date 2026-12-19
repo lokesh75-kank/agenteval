@@ -1,0 +1,5 @@
+id: delivery
+input:
+  user_message: When will my order ship?
+asserts:
+  - kind: quote_matches_source

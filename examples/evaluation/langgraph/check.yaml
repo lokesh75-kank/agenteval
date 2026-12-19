@@ -1,0 +1,9 @@
+id: refund
+input:
+  user_message: Can I get a refund?
+asserts:
+  - kind: tool_called
+    name: lookup_policy
+    args_match: { topic: refund }
+  - kind: text_contains
+    pattern: "\\b30 days\\b"

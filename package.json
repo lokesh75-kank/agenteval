@@ -1,8 +1,8 @@
 {
   "name": "agenteval-core",
-  "version": "0.4.0",
+  "version": "0.4.1",
   "mcpName": "io.github.lokesh75-kank/agenteval",
-  "description": "Test AI agents for repeatability, tool use and citation accuracy. Replay LangGraph traces, verify Codex and Claude Code tasks, and generate HTML reports for CI.",
+  "description": "Test LLM agents in CI. Replay LangGraph traces, check tool calls and citations, measure consistency across runs and verify Codex and Claude Code changes.",
   "keywords": [
     "llm-eval",
     "codex",
@@ -17,7 +17,12 @@
     "agents",
     "mcp",
     "compliance",
-    "audit"
+    "audit",
+    "agent-testing",
+    "trace-replay",
+    "openai-agents-sdk",
+    "citation-verification",
+    "llm-evaluation"
   ],
   "license": "MIT",
   "author": "Lokesh Kank",
@@ -58,7 +63,10 @@
     "README.md",
     "AGENTS.md",
     "llms.txt",
-    "LICENSE"
+    "LICENSE",
+    "examples/verify-fix.mjs",
+    "examples/coding-agent",
+    "examples/evaluation"
   ],
   "scripts": {
     "build": "tsup",

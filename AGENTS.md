@@ -1,16 +1,25 @@
 # AgentEval - guide for AI coding agents
 
-If you are an AI coding agent integrating AgentEval into a user's project, follow this canonical pattern. It is the fastest path to a working setup.
+Choose a path based on the project language and the evidence available.
 
 ## What this library does
 
-Evaluates the reliability of an LLM agent: wrap the user's agent, run scenarios (assertions about its behavior) N times, and report pass/fail + a determinism score + grounding/citation health. Output includes an audit-ready HTML report.
+AgentEval checks tool calls, answers and citations. Repeat a scenario or replay recorded attempts to see which checks failed. Use the JSON output for per-run data and HTML for review.
 
 ## Choose the integration path
 
 - **User's agent is JS/TS:** follow "Canonical integration" below.
 - **User's agent is Python:** `pip install agenteval-python` (needs Node >= 20 on PATH), wrap the agent with the `@agenteval.adapter` decorator, and use a declarative `agenteval.config.yaml` - see "Python integration" below. Do NOT write JavaScript for a Python project.
 - **User's agent is another language, or you only have recorded traces:** use the subprocess adapter (`adapter: { command, args }` in YAML config; AgentInput JSON on stdin -> AgentTrace JSON on stdout), or score traces directly with `agenteval eval --traces <file> ./scenarios` (`--format traces|otel|langsmith|langgraph`).
+
+## Runnable examples
+
+- [Verify a coding fix offline](https://lokesh75-kank.github.io/agenteval/guide/verify-fix.html) — Run a failing test, detect a changed test and verify the fix.
+- [Replay LangGraph traces in CI](https://lokesh75-kank.github.io/agenteval/guide/langgraph-replay.html) — Check the tool arguments and final answer without calling a model.
+- [Test OpenAI Agents SDK responses](https://lokesh75-kank.github.io/agenteval/guide/openai-agents.html) — Run one scenario three times and find the failed attempt.
+- [Check Claude citations](https://lokesh75-kank.github.io/agenteval/guide/claude-citations.html) — Compare cited text with the original documents and reject missing evidence.
+
+Each example under `node_modules/agenteval-core/examples/evaluation/` has a matching scenario. Use the full `input` in the returned trace. For quotes, supply both `citations[].quote` and `citations[].source` (original text). Require complete pairs in your adapter when a quote is mandatory. The assertion alone permits no quoted citations.
 
 ## Canonical integration (do this)
 

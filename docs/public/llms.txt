@@ -2,6 +2,13 @@
 
 > Test LLM agent reliability, replay tool calls and responses, check citations and detect regressions in CI. MIT licensed. Use agenteval-core on npm or agenteval-python on PyPI. Both require Node.js 20 or later.
 
+## Runnable examples
+
+- [Verify a coding fix offline](https://lokesh75-kank.github.io/agenteval/guide/verify-fix.html) — Run a failing test, detect a changed test and verify the fix.
+- [Replay LangGraph traces in CI](https://lokesh75-kank.github.io/agenteval/guide/langgraph-replay.html) — Check the tool arguments and final answer without calling a model.
+- [Test OpenAI Agents SDK responses](https://lokesh75-kank.github.io/agenteval/guide/openai-agents.html) — Run one scenario three times and find the failed attempt.
+- [Check Claude citations](https://lokesh75-kank.github.io/agenteval/guide/claude-citations.html) — Compare cited text with the original documents and reject missing evidence.
+
 ## Start here
 
 - [Agent setup](https://lokesh75-kank.github.io/agenteval/guide/agent-skill.html): Install the test-agent-reliability skill for Codex or Claude Code.
