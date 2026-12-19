@@ -41,7 +41,8 @@ export function compareBaseline(baseline: Baseline, report: SuiteReport, toleran
     const s = current.get(id);
     if (!s) regressions.push(`${id}: missing from current evaluation`);
     else if (base.pass && !s.pass) regressions.push(`${id}: was passing, now failing`);
-    else if (base.determinism - s.determinism > tolerance) {
+    // Avoid rejecting an exact decimal boundary such as 0.8 - 0.7 vs 0.1.
+    else if (base.determinism - s.determinism > tolerance + Number.EPSILON) {
       regressions.push(`${id}: determinism dropped ${(base.determinism * 100).toFixed(0)}% -> ${(s.determinism * 100).toFixed(0)}%`);
     }
   }

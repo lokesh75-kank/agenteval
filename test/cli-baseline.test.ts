@@ -42,6 +42,23 @@ describe('baseline CLI safety', () => {
     const result = cli(configured(),['check',`--tolerance=${tolerance}`]);
     expect(result.status).toBe(1); expect(result.stderr).toContain('Tolerance must');
   });
+  it('accepts the exact tolerance boundary and rejects a larger drop', () => {
+    const dir = configured();
+    writeFileSync(join(dir, 'agenteval.config.mjs'), `
+      let count = 0;
+      export default {
+        scenarios: './scenarios', runs: 10,
+        adapter: { async run(input) {
+          return { input, finalText: count++ < 7 ? 'yes' : 'no', toolCalls: [] };
+        } },
+      };
+    `);
+    writeFileSync(join(dir, 'agenteval.baseline.json'), JSON.stringify({
+      scenarios: { one: { pass: true, determinism: 0.8 } },
+    }));
+    expect(cli(dir, ['check', '--tolerance=0.1']).status).toBe(0);
+    expect(cli(dir, ['check', '--tolerance=0.099']).status).toBe(1);
+  });
   it('rejects malformed baselines', () => {
     const dir = configured(); writeFileSync(join(dir,'agenteval.baseline.json'),'{}');
     expect(cli(dir,['check']).stderr).toContain('Invalid baseline');
