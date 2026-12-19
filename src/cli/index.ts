@@ -19,13 +19,14 @@ import { parse as parseYaml } from 'yaml';
 import type { AgentAdapter, AgentTrace } from '../core/trace.js';
 import type { Scenario, SuiteReport } from '../core/types.js';
 import type { RunOptions } from '../core/runner.js';
-import { runSuite } from '../core/runner.js';
+import { runSuite, resolveRunConfig } from '../core/runner.js';
 import { loadScenarios } from '../core/loader.js';
 import { renderConsole, renderJson, renderHtml } from '../report/index.js';
 import { commandAdapter, isCommandSpec, type CommandAdapterSpec } from '../adapters/command.js';
 import { replayAdapter, replayRunCount } from '../adapters/replay.js';
 import { otelToTrace, langsmithToTrace, langgraphToTrace } from '../ingest/index.js';
 import { VERSION } from '../version.js';
+import { validateEvaluationScenarios, validateBaseline, parseTolerance, compareBaseline } from './baseline.js';
 
 interface AgentEvalConfig extends RunOptions {
   /** A JS adapter { run }, or a subprocess spec { command, args? } (any language). */
@@ -50,13 +51,17 @@ const DEFAULT_CONFIG_CANDIDATES = [
 ];
 const DEFAULT_BASELINE = 'agenteval.baseline.json';
 
+function discoverConfig(): string | undefined {
+  return DEFAULT_CONFIG_CANDIDATES.map(c => resolve(process.cwd(), c)).find(p => existsSync(p));
+}
+
 async function loadConfig(
   explicit?: string,
   { requireAdapter = true } = {},
 ): Promise<ResolvedConfig> {
   const path = explicit
     ? resolve(process.cwd(), explicit)
-    : DEFAULT_CONFIG_CANDIDATES.map((c) => resolve(process.cwd(), c)).find((p) => existsSync(p));
+    : discoverConfig();
   if (!path || !existsSync(path)) {
     throw new Error(
       `No config found. Create agenteval.config.mjs or agenteval.config.yaml (run "agenteval init") or pass --config <file>.`,
@@ -70,12 +75,15 @@ async function loadConfig(
     const mod = (await import(pathToFileURL(path).href)) as { default?: AgentEvalConfig };
     config = mod.default;
   }
-  if (config && isCommandSpec(config.adapter)) {
+  if (!config || typeof config !== 'object' || Array.isArray(config)) {
+    throw new Error(`Config at ${path} must be an object.`);
+  }
+  if (isCommandSpec(config.adapter)) {
     return { ...config, adapter: commandAdapter(config.adapter) };
   }
-  if (!config || typeof (config.adapter as AgentAdapter | undefined)?.run !== 'function') {
+  if (typeof (config.adapter as AgentAdapter | undefined)?.run !== 'function') {
     // `eval` scores recorded traces, so a config without an adapter is fine there.
-    if (config && !requireAdapter) return config as ResolvedConfig;
+    if (!requireAdapter) return config as ResolvedConfig;
     throw new Error(
       `Config at ${path} must default-export (or declare, for YAML) an "adapter": either { run } or { command, args? }.`,
     );
@@ -94,6 +102,7 @@ function resolveScenarios(config: AgentEvalConfig | ResolvedConfig, cliArg?: str
 async function runReport(opts: { config?: string; runs?: string }, cliArg?: string): Promise<{ config: ResolvedConfig; report: SuiteReport }> {
   const config = await loadConfig(opts.config);
   const scenarios = resolveScenarios(config, cliArg);
+  validateEvaluationScenarios(scenarios);
   const runOptions: RunOptions = {
     runs: opts.runs ? Number(opts.runs) : config.runs,
     passThreshold: config.passThreshold,
@@ -111,7 +120,7 @@ interface Baseline {
 }
 
 function toBaseline(report: SuiteReport): Baseline {
-  const scenarios: Baseline['scenarios'] = {};
+  const scenarios: Baseline['scenarios'] = Object.create(null);
   for (const s of report.scenarios) {
     scenarios[s.scenarioId] = { pass: s.pass, determinism: s.determinism };
   }
@@ -170,23 +179,12 @@ program
     if (!existsSync(baselinePath)) {
       throw new Error(`No baseline at ${opts.baseline}. Run "agenteval baseline" first.`);
     }
-    const baseline = JSON.parse(readFileSync(baselinePath, 'utf8')) as Baseline;
+    const baseline = validateBaseline(JSON.parse(readFileSync(baselinePath, 'utf8')));
+    const tolerance = parseTolerance(opts.tolerance);
     const { report } = await runReport(opts, scenarios);
     process.stdout.write(renderConsole(report) + '\n');
 
-    const tolerance = Number(opts.tolerance);
-    const regressions: string[] = [];
-    for (const s of report.scenarios) {
-      const base = baseline.scenarios[s.scenarioId];
-      if (!base) continue;
-      if (base.pass && !s.pass) {
-        regressions.push(`${s.scenarioId}: was passing, now failing`);
-      } else if (base.determinism - s.determinism > tolerance) {
-        regressions.push(
-          `${s.scenarioId}: determinism dropped ${(base.determinism * 100).toFixed(0)}% -> ${(s.determinism * 100).toFixed(0)}%`,
-        );
-      }
-    }
+    const regressions = compareBaseline(baseline, report, tolerance);
     if (regressions.length > 0) {
       process.stdout.write('\nREGRESSIONS:\n' + regressions.map((r) => '  - ' + r).join('\n') + '\n');
       process.exitCode = 1;
@@ -218,36 +216,39 @@ program
     if (opts.config) {
       config = await loadConfig(opts.config, { requireAdapter: false });
     } else {
-      try {
-        config = await loadConfig(undefined, { requireAdapter: false });
-      } catch {
-        // No config in cwd - fine, the scenarios argument carries everything.
-      }
+      const discovered = discoverConfig();
+      if (discovered) config = await loadConfig(discovered, { requireAdapter: false });
     }
     const src = scenariosArg ?? config.scenarios;
     if (!src) throw new Error('No scenarios. Pass a path argument or set "scenarios" in a config.');
     const scenarios =
       typeof src === 'string' ? loadScenarios(resolve(process.cwd(), src)) : src;
 
+    validateEvaluationScenarios(scenarios);
     const adapter = replayAdapter(traces);
     // Each scenario replays as many runs as it has recorded traces (min 1, so
     // a scenario with no matching trace fails visibly rather than vanishing).
     const summaries = [];
     for (const scenario of scenarios) {
-      const runs = Math.max(1, replayRunCount(traces, scenario.input.user_message));
+      const recordedRuns = replayRunCount(traces, scenario.input.user_message);
+      const runs = Math.max(1, recordedRuns);
       const sub = await runSuite(adapter, [scenario], {
         runs,
         passThreshold: config.passThreshold,
         llm: config.llm,
         assertion: config.assertion,
       });
-      summaries.push(...sub.scenarios);
+      // An unmatched prompt produces a diagnostic run, never a passing sample.
+      for (const summary of sub.scenarios) {
+        summaries.push({ ...summary, recordedRuns, pass: recordedRuns > 0 && summary.pass });
+      }
     }
     const report: SuiteReport = {
       generatedAt: new Date().toISOString(),
       totalScenarios: summaries.length,
       passingScenarios: summaries.filter((s) => s.pass).length,
       scenarios: summaries,
+      replayConfig: { passThreshold: resolveRunConfig(config).passThreshold },
     };
 
     process.stdout.write(renderConsole(report) + '\n');
