@@ -19,7 +19,7 @@ import { parse as parseYaml } from 'yaml';
 import type { AgentAdapter, AgentTrace } from '../core/trace.js';
 import type { Scenario, SuiteReport } from '../core/types.js';
 import type { RunOptions } from '../core/runner.js';
-import { runSuite } from '../core/runner.js';
+import { runSuite, resolveRunConfig } from '../core/runner.js';
 import { loadScenarios } from '../core/loader.js';
 import { renderConsole, renderJson, renderHtml } from '../report/index.js';
 import { commandAdapter, isCommandSpec, type CommandAdapterSpec } from '../adapters/command.js';
@@ -234,20 +234,25 @@ program
     // a scenario with no matching trace fails visibly rather than vanishing).
     const summaries = [];
     for (const scenario of scenarios) {
-      const runs = Math.max(1, replayRunCount(traces, scenario.input.user_message));
+      const recordedRuns = replayRunCount(traces, scenario.input.user_message);
+      const runs = Math.max(1, recordedRuns);
       const sub = await runSuite(adapter, [scenario], {
         runs,
         passThreshold: config.passThreshold,
         llm: config.llm,
         assertion: config.assertion,
       });
-      summaries.push(...sub.scenarios);
+      // An unmatched prompt produces a diagnostic run, never a passing sample.
+      for (const summary of sub.scenarios) {
+        summaries.push({ ...summary, recordedRuns, pass: recordedRuns > 0 && summary.pass });
+      }
     }
     const report: SuiteReport = {
       generatedAt: new Date().toISOString(),
       totalScenarios: summaries.length,
       passingScenarios: summaries.filter((s) => s.pass).length,
       scenarios: summaries,
+      replayConfig: { passThreshold: resolveRunConfig(config).passThreshold },
     };
 
     process.stdout.write(renderConsole(report) + '\n');

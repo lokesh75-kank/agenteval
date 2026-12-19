@@ -72,7 +72,14 @@ export function renderHtml(report: SuiteReport, meta?: HtmlReportMeta): string {
         provRow('Scenarios using LLM-judge', judged > 0 ? `${judged} of ${report.totalScenarios}` : 'none'),
         provRow('Report generator', generatedBy),
       ].join('\n')
-    : '';
+    : report.replayConfig
+      ? [
+          provRow('Runs per scenario', 'Recorded sample counts vary by scenario. Missing traces produce one failed diagnostic run.'),
+          provRow('Scenario pass threshold', `${pct(report.replayConfig.passThreshold)} of runs`),
+          provRow('Scenarios without recorded traces', String(report.scenarios.filter(s => s.recordedRuns === 0).length)),
+          provRow('Report generator', generatedBy),
+        ].join('\n')
+      : '';
 
   return `<!doctype html>
 <html lang="en">
