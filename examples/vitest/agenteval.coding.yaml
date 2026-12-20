@@ -1,0 +1,6 @@
+protect: [agenteval.coding.yaml, refund.test.mjs, check-count.mjs]
+checks:
+  - id: refund
+    kind: vitest
+    command: node
+    args: [node_modules/vitest/vitest.mjs, run, refund.test.mjs, --reporter=json]

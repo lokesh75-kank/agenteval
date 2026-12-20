@@ -86,6 +86,8 @@ The optional `[scenarios]` positional (file / directory / `manifest.yaml`) overr
 
 Inspect the current directory with `agenteval doctor` or `agenteval doctor --json`. It checks default config and baseline filenames, reads known dependency names from package.json and validates the default coding policy. It skips symlinks and files over 1 MiB. No project modules, scripts, providers or checks run. Findings are suggestions and exit 0.
 
+For a reported number, [compare the count with a fresh Vitest run](../guide/vitest#check-how-many-tests-passed-in-ci).
+
 Use the [coding verification guide](../guide/coding-agents#check-a-completion-claim) for `verify --claim tests-pass`, `verify --badge` and `code --check-claims`.
 
 ### `agenteval init`

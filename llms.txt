@@ -4,6 +4,9 @@
 
 ## Runnable examples
 
+- [Check agent traces and test counts in Vitest](https://lokesh75-kank.github.io/agenteval/guide/vitest.html) — Replay three answers in one test and catch an inflated pass count.
+- [Promptfoo vs AgentEval](https://lokesh75-kank.github.io/agenteval/guide/promptfoo.html) — Compare repeated runs, saved outputs and trace assertions.
+- [LangChain AgentEvals vs AgentEval](https://lokesh75-kank.github.io/agenteval/guide/langchain-agentevals.html) — Choose between trajectory matching and individual tool checks.
 - [Verify a coding fix offline](https://lokesh75-kank.github.io/agenteval/guide/verify-fix.html) — Run a failing test, detect a changed test and verify the fix.
 - [Replay LangGraph traces in CI](https://lokesh75-kank.github.io/agenteval/guide/langgraph-replay.html) — Check the tool arguments and final answer without calling a model.
 - [Test OpenAI Agents SDK responses](https://lokesh75-kank.github.io/agenteval/guide/openai-agents.html) — Run one scenario three times and find the failed attempt.

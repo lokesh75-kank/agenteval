@@ -35,7 +35,9 @@ jobs:
         run: pnpm test
 
       - name: Check offline examples
-        run: node launch/check-examples.mjs
+        run: |
+          node launch/check-examples.mjs
+          node launch/check-vitest.mjs
 
   python-bridge:
     runs-on: ubuntu-latest

@@ -16,6 +16,10 @@ Browse [good first issues](https://github.com/lokesh75-kank/agenteval/issues?q=i
 
 For a new public API or a larger change, share a small example in an issue first. If you're stuck, post the command, what you expected and the sanitized output. Follow our [Code of Conduct](CODE_OF_CONDUCT.md).
 
+## Share a check from your project
+
+Try the [Vitest example](examples/vitest/) in a separate checkout. Adapt one check to your project and verify that a deliberate mistake fails. If you want to [share a working integration](https://github.com/lokesh75-kank/agenteval/issues/new?template=integration.yml), link to a public revision with a command others can run. Mark experiments as experiments. Use synthetic data and leave out private traces and reports.
+
 ## Run your first check
 
 Use Git, Node.js 20 or newer and pnpm 10. Check with `node --version` and `pnpm --version`. The coding demo runs on macOS or Linux. [Fork the repository](https://github.com/lokesh75-kank/agenteval/fork), then replace YOUR-USERNAME with your GitHub username.

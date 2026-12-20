@@ -15,6 +15,8 @@ npx agenteval eval "$d/check.yaml" --config "$d/ci.yaml" --format langgraph --tr
 
 The first run exits 0. The second exits 1 with `tool_called: lookup_policy` even though the final answer is identical. Open `missing.html` to inspect the failure.
 
+[Test a public checkpoint history](./langchain-agentevals#replay-a-public-langgraph-checkpoint-history) or [run the refund check in Vitest](./vitest).
+
 ## Record your graph
 
 Save one entry per invocation. Include the original user message. A stream of updates that begins after the user input can omit it. For a graph with a `messages` state, a minimal recording looks like this.

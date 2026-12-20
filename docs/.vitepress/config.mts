@@ -28,6 +28,9 @@ export default defineConfig({
       {
         text: 'Examples',
         items: [
+          { text: 'AgentEval with Vitest', link: '/guide/vitest' },
+          { text: 'Promptfoo vs AgentEval', link: '/guide/promptfoo' },
+          { text: 'LangChain AgentEvals vs AgentEval', link: '/guide/langchain-agentevals' },
           { text: 'Verify a coding fix offline', link: '/guide/verify-fix' },
           { text: 'Replay LangGraph traces in CI', link: '/guide/langgraph-replay' },
           { text: 'Test OpenAI Agents SDK responses', link: '/guide/openai-agents' },

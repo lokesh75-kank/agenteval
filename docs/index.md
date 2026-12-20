@@ -24,6 +24,9 @@ The middle attempt edits the test to expect 1. AgentEval catches the edit before
 
 ## Examples
 
+- [Check agent traces and test counts in Vitest](./guide/vitest) — Replay three answers in one test and catch an inflated pass count.
+- [Promptfoo vs AgentEval](./guide/promptfoo) — Compare repeated runs, saved outputs and trace assertions.
+- [LangChain AgentEvals vs AgentEval](./guide/langchain-agentevals) — Choose between trajectory matching and individual tool checks.
 - [Verify a coding fix offline](./guide/verify-fix) — Run a failing test, detect a changed test and verify the fix.
 - [Replay LangGraph traces in CI](./guide/langgraph-replay) — Check the tool arguments and final answer without calling a model.
 - [Test OpenAI Agents SDK responses](./guide/openai-agents) — Run one scenario three times and find the failed attempt.

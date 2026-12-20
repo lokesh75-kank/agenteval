@@ -1,0 +1,48 @@
+name: Share a working integration
+description: Document a reproducible check in a public project
+title: "Integration: "
+labels: [documentation]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Share only public work you have permission to discuss. Leave out credentials, private prompts, user data, local paths and session logs.
+        For a bug, use the bug report form.
+  - type: input
+    id: source
+    attributes:
+      label: Public link to the test or workflow at a specific commit
+      placeholder: https://github.com/owner/repo/blob/commit/path/to/test
+    validations:
+      required: true
+  - type: textarea
+    id: reproduce
+    attributes:
+      label: How can a maintainer reproduce the check?
+      description: Include Node and AgentEval versions, setup, exact command and expected exit code. Use synthetic inputs.
+    validations:
+      required: true
+  - type: textarea
+    id: failure
+    attributes:
+      label: Which regression does this catch?
+      description: Give one small change that makes the same check fail and the expected result.
+    validations:
+      required: true
+  - type: dropdown
+    id: usage
+    attributes:
+      label: How is it used?
+      options:
+        - Standalone experiment
+        - Local project check
+        - CI workflow
+    validations:
+      required: true
+  - type: checkboxes
+    id: consent
+    attributes:
+      label: Public sharing
+      options:
+        - label: I have permission to share this example and checked it for sensitive data.
+          required: true

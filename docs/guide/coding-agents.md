@@ -89,6 +89,8 @@ checks:
 
 ## Check a completion claim
 
+[Verify a reported Vitest count in CI](./vitest#check-how-many-tests-passed-in-ci) using an explicit number and a fresh run.
+
 Try the installed example offline. The provider is scripted and the test runs locally.
 
 ```sh
