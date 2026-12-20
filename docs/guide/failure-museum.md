@@ -2,7 +2,16 @@
 
 A gallery of reproducible, offline agent failures and the AgentEval checks that catch them. Every entry below uses **scripted fixtures** (no live model call or API key required) so you can run the failure and the corrected case locally.
 
----
+[Report a failure](https://github.com/lokesh75-kank/agenteval/issues/new?template=failure_case.yml) · [Add an example](#contribute-a-failure-case) · [Improve a check](https://github.com/lokesh75-kank/agenteval/blob/main/CONTRIBUTING.md#improve-a-check) · [Share an integration](https://github.com/lokesh75-kank/agenteval/issues/new?template=integration.yml)
+
+## Try a check in your project
+
+1. Run the coding example below. The demo itself exits successfully when it observes all three expected verdicts.
+2. Follow the [CI walkthrough](./github-actions#reproduce-a-failure-first) in a disposable branch of a trusted project. Replace the sample test path and command with one real regression test. Review the policy, then run `npx agenteval verify`.
+3. Change the implementation to break that test. Confirm the same check fails for the expected reason. Restore the implementation and confirm it passes. Keep the test unchanged.
+4. Add the [workflow step](./github-actions#add-a-step-to-an-existing-workflow) and rerun it on the next relevant change. Share a public revision only with permission.
+
+Standalone verification checks current files. To catch a test edit, start the [managed runner](./verify-fix) before the assistant changes anything.
 
 ## 1. Silent test tampering behind a “Fixed.” claim
 
@@ -84,7 +93,7 @@ See [Check Claude citations against source text](./claude-citations) for adapter
 
 ## Contribute a failure case
 
-New entries are welcome! Keep every fixture **offline, deterministic, and sanitized**:
+Start with a [short report](https://github.com/lokesh75-kank/agenteval/issues/new?template=failure_case.yml) even if you cannot write a test. For a gallery entry, submit a pull request with a runnable pair. Link any related report or challenge without closing the shared challenge. A maintainer checks the pair before it enters the Museum.
 
 1. **Use synthetic or anonymized data only.** Never commit real session transcripts, API keys, credentials, customer data, or private local file paths.
 2. **Pair each failure with a passing control.** Include both the failing scripted case (exit `1`) and the corrected case (exit `0`) so contributors can verify the check distinguishes them.
