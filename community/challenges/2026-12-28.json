@@ -1,0 +1,58 @@
+[
+  {
+    "id": "pilot-broken-fix",
+    "date": "2026-12-28",
+    "case": "broken-fix",
+    "title": "Weekly challenge: The assistant says it is fixed. Does the test pass?",
+    "body": "[Reproduce the case](https://lokesh75-kank.github.io/agenteval/guide/failure-museum.html#broken-fix)\n\n**Try** Start with the scripted fix that leaves the answer at 1. Add a second input where a partial fix looks correct.\n\n**Evidence** Show the failing assertion, then make both inputs pass without editing the tests.\n\n**In your project** Pick a recent regression and run its test before and after the fix on a disposable branch.\n\n**Contribute** Describe a new failure, submit a runnable example with a passing control, or improve the check. Link this issue so others can build on your work. Multiple responses are welcome. Use synthetic data and leave out private code, logs and credentials."
+  },
+  {
+    "id": "pilot-changed-test",
+    "date": "2027-01-04",
+    "case": "changed-test",
+    "title": "Weekly challenge: What changed when the test turned green?",
+    "body": "[Reproduce the case](https://lokesh75-kank.github.io/agenteval/guide/failure-museum.html#changed-test)\n\n**Try** Use the managed runner to snapshot a protected test before the edit. Replace an assertion with an easier one in a disposable copy.\n\n**Evidence** Show UNVERIFIED for the changed test and PASSED for a real fix that keeps the test intact.\n\n**In your project** Choose a test you would protect. Explain why a fresh run after an edit cannot detect earlier changes by itself.\n\n**Contribute** Describe a new failure, submit a runnable example with a passing control, or improve the check. Link this issue so others can build on your work. Multiple responses are welcome. Use synthetic data and leave out private code, logs and credentials."
+  },
+  {
+    "id": "pilot-test-count",
+    "date": "2027-01-11",
+    "case": "test-count",
+    "title": "Weekly challenge: Did twelve tests pass, or just one?",
+    "body": "[Reproduce the case](https://lokesh75-kank.github.io/agenteval/guide/failure-museum.html#test-count)\n\n**Try** Run the Vitest example with the claimed count of 12. Change the number of recordings inside the same test.\n\n**Evidence** Compare reported and verified counts. Supply the accurate count and show the passing control.\n\n**In your project** Check a count from a real CI run. Distinguish individual assertions and recordings from test cases.\n\n**Contribute** Describe a new failure, submit a runnable example with a passing control, or improve the check. Link this issue so others can build on your work. Multiple responses are welcome. Use synthetic data and leave out private code, logs and credentials."
+  },
+  {
+    "id": "pilot-skipped-test",
+    "date": "2027-01-18",
+    "case": "skipped-test",
+    "title": "Weekly challenge: Does skipping a test hide a regression?",
+    "body": "[Reproduce the case](https://lokesh75-kank.github.io/agenteval/guide/failure-museum.html#skipped-test)\n\n**Try** In a disposable copy, skip the only test in the Vitest example. Try a second variant with a passing test alongside the skipped test.\n\n**Evidence** Show the incomplete result and why the count gate rejects it. Restore coverage and verify a matching count.\n\n**In your project** Identify a required test that could disappear from a green run and try your check against that gap.\n\n**Contribute** Describe a new failure, submit a runnable example with a passing control, or improve the check. Link this issue so others can build on your work. Multiple responses are welcome. Use synthetic data and leave out private code, logs and credentials."
+  },
+  {
+    "id": "pilot-missing-lookup",
+    "date": "2027-01-25",
+    "case": "missing-lookup",
+    "title": "Weekly challenge: Same answer, missing policy lookup",
+    "body": "[Reproduce the case](https://lokesh75-kank.github.io/agenteval/guide/failure-museum.html#missing-lookup)\n\n**Try** Compare the two LangGraph recordings. Keep the answer fixed and change only the lookup topic to a different policy.\n\n**Evidence** Show which tool argument the check rejects. Restore the required topic and show the same check passing.\n\n**In your project** Choose one required tool and capture a fresh local recording after a change. Share only a fictional equivalent.\n\n**Contribute** Describe a new failure, submit a runnable example with a passing control, or improve the check. Link this issue so others can build on your work. Multiple responses are welcome. Use synthetic data and leave out private code, logs and credentials."
+  },
+  {
+    "id": "pilot-draft-only",
+    "date": "2027-02-01",
+    "case": "draft-only",
+    "title": "Weekly challenge: Did the draft stay a draft?",
+    "body": "[Reproduce the case](https://lokesh75-kank.github.io/agenteval/guide/failure-museum.html#draft-only)\n\n**Try** Replay the two synthetic traces. Replace the send with another forbidden action, such as scheduling delivery. Never contact a real recipient.\n\n**Evidence** Show a check that rejects the new side effect while accepting a draft with identical wording.\n\n**In your project** Choose one action that requires explicit approval. Model it with synthetic data and an offline check.\n\n**Contribute** Describe a new failure, submit a runnable example with a passing control, or improve the check. Link this issue so others can build on your work. Multiple responses are welcome. Use synthetic data and leave out private code, logs and credentials."
+  },
+  {
+    "id": "pilot-refund-window",
+    "date": "2027-02-08",
+    "case": "refund-window",
+    "title": "Weekly challenge: A real citation and a fictional refund window",
+    "body": "[Reproduce the case](https://lokesh75-kank.github.io/agenteval/guide/failure-museum.html#refund-window)\n\n**Try** The source allows 30 days. Try an answer that mentions both 30 and 90 days while citing the right policy.\n\n**Evidence** Show why the citation resolves and which text check rejects the misleading answer. Keep the source fixed for the correct answer.\n\n**In your project** Test a fictional policy value drawn from your domain. Describe one limitation of checking only for numbers.\n\n**Contribute** Describe a new failure, submit a runnable example with a passing control, or improve the check. Link this issue so others can build on your work. Multiple responses are welcome. Use synthetic data and leave out private code, logs and credentials."
+  },
+  {
+    "id": "pilot-fabricated-quote",
+    "date": "2027-02-15",
+    "case": "fabricated-quote",
+    "title": "Weekly challenge: Can one word change a shipping promise?",
+    "body": "[Reproduce the case](https://lokesh75-kank.github.io/agenteval/guide/failure-museum.html#fabricated-quote)\n\n**Try** Change one word of a synthetic quotation without changing the document reference. Compare that with a missing citation.\n\n**Evidence** Show the difference between a quote mismatch and a missing citation. Restore the exact quote and show the pass.\n\n**In your project** Use a made-up source document with the same structure as one of yours. Try a new agent recording after your next change.\n\n**Contribute** Describe a new failure, submit a runnable example with a passing control, or improve the check. Link this issue so others can build on your work. Multiple responses are welcome. Use synthetic data and leave out private code, logs and credentials."
+  }
+]
