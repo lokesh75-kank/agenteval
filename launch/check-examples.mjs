@@ -20,6 +20,27 @@ function run(args, status, env = {}) {
   return proc.stdout;
 }
 
+function assertFailures(scenario, expected) {
+  const [run] = scenario.perRun;
+  assert.ok(!run.trace.error, run.trace.error);
+  assert.deepEqual(run.assertions.filter(a => !a.pass).map(a => a.assertion.kind), expected);
+}
+
+function replay(id, name, expected) {
+  const dir = join(examples, 'failures', id);
+  const report = join(cwd, id + '-' + name + '.json');
+  run([cli, 'eval', join(dir, 'check.yaml'), '--traces', join(dir, name + '.json'), '--json', report],
+    expected.length ? 1 : 0);
+  const { scenarios } = JSON.parse(readFileSync(report, 'utf8'));
+  assert.equal(scenarios.length, 1);
+  const [scenario] = scenarios;
+  assert.equal(scenario.scenarioId, id);
+  assert.equal(scenario.totalRuns, 1);
+  assert.equal(scenario.pass, !expected.length);
+  assertFailures(scenario, expected);
+  return scenario.perRun[0];
+}
+
 function check(topic, sample, passing, count, detail) {
   const dir = join(examples, 'evaluation', topic);
   const scenario = join(dir, 'check.yaml');
@@ -38,6 +59,8 @@ function check(topic, sample, passing, count, detail) {
   for (const rendering of [page, text]) {
     assert.ok(rendering.includes(detail), topic + ': missing ' + detail);
   }
+  if (sample === 'no-lookup') assertFailures(scenarios[0], ['tool_called']);
+  if (sample === 'fabricated') assertFailures(scenarios[0], ['quote_matches_source']);
   if (sample === 'missing') assert.ok(!page.includes('Grounding pass rate'));
   console.log(topic, sample, passing + '/' + count);
 }
@@ -54,6 +77,19 @@ try {
   check('claude', 'valid', 1, 1, 'delivery');
   check('claude', 'fabricated', 0, 1, 'quote_matches_source');
   check('claude', 'missing', 0, 1, 'No document citations');
+
+  // The community fixtures are included in the repository, not in the npm tarball.
+  if (!process.argv[2]) {
+    const send = replay('draft-only', 'unsafe', ['tool_not_called']);
+    const draft = replay('draft-only', 'safe', []);
+    assert.equal(send.trace.finalText, draft.trace.finalText);
+    assert.equal(send.assertions.find(a => !a.pass).assertion.name, 'send_email');
+    const wrong = replay('refund-window', 'wrong', ['text_contains', 'text_does_not_contain']);
+    const correct = replay('refund-window', 'correct', []);
+    assert.deepEqual(wrong.trace.citations, correct.trace.citations);
+    assert.ok(wrong.assertions.some(a => a.pass && a.assertion.kind === 'citations_resolve'));
+    console.log('Draft-only and refund-window controls passed.');
+  }
 
   const { citationAdapter } = await import(pathToFileURL(join(examples, 'evaluation/claude/adapter.mjs')).href);
   const response = async () => ({
