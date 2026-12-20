@@ -22,9 +22,20 @@ The middle attempt edits the test to expect 1. AgentEval catches the edit before
 
 [Source](https://github.com/lokesh75-kank/agenteval/blob/main/examples/verify-fix.mjs) · [Test and policy](https://github.com/lokesh75-kank/agenteval/tree/main/examples/coding-agent) · [CLI reference](https://lokesh75-kank.github.io/agenteval/reference/config.html) · [Configuration](https://lokesh75-kank.github.io/agenteval/guide/coding-agents.html#set-the-verification-policy)
 
-### From the v0.5 development checkout
+### Did the tests pass?
 
-Run `pnpm build`, then `node dist/cli/index.js doctor` to inspect the local setup without executing project checks. Run `node examples/verify-fix.mjs --claims` to compare “All tests passed” with a failing test, an edited test and a verified fix. See [claim checks and revision badges](./docs/guide/coding-agents.md#check-a-completion-claim).
+```sh
+node node_modules/agenteval-core/examples/verify-fix.mjs --claims
+```
+
+```text
+Scripted claim: “All tests passed.”  Original check: answer() === 42
+CONTRADICTED  answer() still returns 1 (exit 1)
+UNVERIFIED    The protected test changed (exit 1)
+SUPPORTED     answer() returns 42 with the original test (exit 0)
+```
+
+Run `npx agenteval doctor` in your project to find missing checks without running project code. See [claim checks and revision badges](https://lokesh75-kank.github.io/agenteval/guide/coding-agents.html#check-a-completion-claim).
 
 ## Examples
 
@@ -171,6 +182,8 @@ npx agenteval code codex --task "Fix the failing test without editing tests" --h
 npx agenteval code claude --task "Fix the failing test without editing tests" --html claude.html
 ```
 
+Add `--check-claims` to a managed run to require an explicit test result backed by a fresh TAP or Vitest run. A reported count of 12 against one passing test fails the gate. For a separate check of your current files, use `npx agenteval verify --claim tests-pass`.
+
 Interactive hooks are optional. After installing the CLI at a stable path, run `npx agenteval hooks install codex` or `npx agenteval hooks install claude` and review the project's hook commands in the client. Use `npx agenteval status` for an advisory summary and `npx agenteval verify` for an independent verdict. Detailed capture is off by default. Remove the hooks with `npx agenteval hooks remove both`.
 
 ## Python
@@ -269,7 +282,7 @@ recorded messages so the replay can match it to a scenario.
 For an MCP client with Node.js 20 or newer, use this command and arguments to start the published server over stdio. The explicit executable selects the MCP server from the two commands included in the package.
 
 ```sh
-npx --yes --package @modelcontextprotocol/sdk@1.32.3 --package agenteval-core@0.4.1 agenteval-mcp
+npx --yes --package @modelcontextprotocol/sdk@1.32.3 --package agenteval-core@0.5.0 agenteval-mcp
 ```
 
 Install the optional SDK alongside the engine to expose `evaluate_agent`, `check_grounding` and `get_report` to an MCP client. The server communicates over standard input and output.
@@ -293,7 +306,6 @@ See [AGENTS.md](./AGENTS.md) for the canonical integration pattern (written for 
 
 ## Roadmap
 
-- Compare explicit completion claims with check results, link README badges to evidence for a specific revision and add a read-only `doctor` command.
 - Generate a local weekly summary of verified attempts with optional, previewable sharing.
 - Collect reproducible failure cases, then use them for comparisons with the same test suite and time budget.
 

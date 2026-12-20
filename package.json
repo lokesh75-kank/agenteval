@@ -1,6 +1,6 @@
 {
   "name": "agenteval-core",
-  "version": "0.5.0-dev.0",
+  "version": "0.5.0",
   "mcpName": "io.github.lokesh75-kank/agenteval",
   "description": "Test LLM agents in CI. Replay LangGraph traces, check tool calls and citations, measure consistency across runs and verify Codex and Claude Code changes.",
   "keywords": [

@@ -31,7 +31,9 @@ function observed(a: Attempt) {
 }
 
 function claimText(claim: NonNullable<Attempt['claim']>) {
-  return 'Claim · ' + claim.kind + ' · ' + claim.status.toUpperCase() + ' · ' + claim.reason;
+  const scope = claim.checkId ? ' · ' + claim.checkId : '';
+  const total = claim.claimedPassed ? ' · reported ' + claim.claimedPassed + ' passed' : '';
+  return 'Claim · ' + claim.kind + scope + total + ' · ' + claim.status.toUpperCase() + ' · ' + claim.reason;
 }
 
 const next = {
@@ -39,6 +41,19 @@ const next = {
   failed: 'Fix failed checks and verify the final files again.',
   unverified: 'Check the missing evidence and rerun verification.',
 };
+
+function guidance(report: Report) {
+  if (report.attempts.length === 1 && report.expected === 1) {
+    const attempt = report.attempts[0]!;
+    if (attempt.checks.every(c => c.advisory || c.outcome === 'passed')) {
+      if (attempt.claim?.reason === 'test-count-mismatch')
+        return 'The reported count differs from the independent run. Compare the selected tests.';
+      if (attempt.claim?.reason === 'no-matching-claim')
+        return 'No explicit matching test result in the final answer. Review the independent checks.';
+    }
+  }
+  return next[report.verdict];
+}
 
 export function terminal(report: Report) {
   return [
@@ -49,7 +64,7 @@ export function terminal(report: Report) {
       ...(a.claim ? ['  ' + claimText(a.claim)] : []),
       ...a.checks.map(c => '  ' + c.outcome.toUpperCase() + ' · ' + checkText(c)),
     ]),
-    next[report.verdict],
+    guidance(report),
   ].join('\n');
 }
 
@@ -70,7 +85,7 @@ strong{font:700 13px ui-monospace,monospace;padding:4px 7px;border-radius:4px;ma
 </style></head><body><main><header>AGENTEVAL / CODING VERIFICATION</header>
 ${revision ? '<p>Tested revision <code>' + escape(revision) + '</code> · This snapshot is stale for any other revision.</p>' : ''}
 <h1>${report.passing} of ${count(report.expected, 'attempt')} passed</h1>
-${badge(report.verdict)} ${next[report.verdict]}<p><small>${report.generatedAt} · ${count(report.warnings, 'advisory warning')}</small></p>
+${badge(report.verdict)} ${guidance(report)}<p><small>${report.generatedAt} · ${count(report.warnings, 'advisory warning')}</small></p>
 ${report.attempts.map((a,i) => `<section><h2>#${i+1} · ${escape(a.provider)} · ${a.durationMs} ms ${badge(a.outcome)}</h2>
 <p>${escape(observed(a))}</p>
 ${a.claim ? '<p>' + escape(claimText(a.claim)) + '</p>' : ''}

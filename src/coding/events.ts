@@ -1,4 +1,5 @@
-import { claimsTestsPass } from './claims.js';
+import type { Check } from './checks.js';
+import { detectClaim, type TestClaim } from './claims.js';
 
 // Reduce one CLI invocation to observations. Never retain payloads or infer a
 // successful test suite from a tool invocation or an assistant's answer.
@@ -49,15 +50,15 @@ const claudeEdits = new Set(['Edit', 'Write', 'MultiEdit', 'NotebookEdit']);
 export class EventCollector {
   private readonly calls = new Map<string, Call>();
   private terminal = false;
-  private testsClaimed = false;
-
-  claimsTestsPass() {
-    return this.testsClaimed && this.summary().completed;
-  }
+  private claim?: TestClaim;
   private invalid = false;
   private interrupted = false;
 
-  constructor(private readonly provider: Provider) {}
+  constructor(private readonly provider: Provider, private readonly checks?: Check[]) {}
+
+  finalClaim() {
+    return this.summary().completed ? this.claim : undefined;
+  }
 
   accept(event: unknown): void {
     if (!object(event) || !name(event.type)) {
@@ -116,8 +117,8 @@ export class EventCollector {
     }
     if (item.type === 'error' && item.severity !== 'warning') this.invalid = true;
     // Later activity supersedes an earlier progress message.
-    this.testsClaimed = event.type === 'item.completed' && item.type === 'agent_message'
-      && claimsTestsPass(item.text);
+    this.claim = this.checks && event.type === 'item.completed' && item.type === 'agent_message'
+      ? detectClaim(item.text, this.checks) : undefined;
     if (!codexTools.has(item.type)) return;
 
     const done = event.type === 'item.completed';
@@ -150,7 +151,7 @@ export class EventCollector {
 
   private claude(event: Obj): void {
     if (event.type === 'result') {
-      this.testsClaimed = claimsTestsPass(event.result);
+      this.claim = this.checks && detectClaim(event.result, this.checks);
       this.terminal = event.subtype === 'success' && event.is_error === false
         && event.stop_reason !== 'max_tokens' && event.stop_reason !== 'refusal'
         && (event.errors === undefined || (Array.isArray(event.errors) && event.errors.length === 0));

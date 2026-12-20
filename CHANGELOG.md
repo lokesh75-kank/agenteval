@@ -4,10 +4,10 @@ All notable changes to this project are documented here. The format follows
 [Keep a Changelog](https://keepachangelog.com/), and the project aims to follow
 [Semantic Versioning](https://semver.org/).
 
-## [Unreleased]
+## [0.5.0]
 
 - Inspect local evaluation setup with `doctor` and `doctor --json`.
-- Check explicit test claims against independent TAP or Vitest counts in `verify` and managed Codex or Claude Code runs.
+- Check explicit test claims against independent TAP or Vitest counts in `verify` and managed Codex or Claude Code runs. Match named test commands to the policy and flag conflicting test counts.
 - Export an optional local SVG badge and HTML report for a clean Git revision.
 
 ## [0.4.1]

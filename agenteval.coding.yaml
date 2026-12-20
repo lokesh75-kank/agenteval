@@ -4,6 +4,7 @@ timeoutMs: 120000
 protect:
   - agenteval.coding.yaml
   - src/coding/badge.test.ts
+  - src/coding/claims.test.ts
   - src/coding/events.test.ts
   - src/coding/hooks.test.ts
   - src/coding/runner.test.ts

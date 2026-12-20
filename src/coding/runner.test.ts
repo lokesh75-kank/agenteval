@@ -168,6 +168,24 @@ describe('claim verification', () => {
     expect(existsSync(join(root, 'local'))).toBe(false);
   });
 
+  it('fails the gate for an incorrect count even when the independent suite passes', async () => {
+    write('value', '42');
+    assistant('claude', `console.log(JSON.stringify({
+      type: 'result', subtype: 'success', is_error: false, result: 'Updated ${secret}. All 12 tests passed.'
+    }))`);
+    const task = { provider: 'claude' as const, prompt: secret };
+    const report = summarize([await runAttempt(project, policy, task, true)], 1);
+    expect(report).toMatchObject({ verdict: 'failed', attempts: [{ claim: {
+      claimedPassed: 12, status: 'contradicted', reason: 'test-count-mismatch',
+    }, checks: [{ outcome: 'passed', passed: 1 }] }] });
+    for (const result of [terminal(report), html(report)]) {
+      expect(result).toContain('reported 12 passed');
+      expect(result).toContain('1 passed, 0 failed');
+      expect(result).not.toContain(secret);
+    }
+    expect(await runAttempt(project, policy, task)).toMatchObject({ outcome: 'passed', claim: undefined });
+  });
+
   it('withholds a verdict when an earlier message is superseded', async () => {
     write('value', '42');
     assistant('codex', `

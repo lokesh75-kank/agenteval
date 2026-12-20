@@ -1,4 +1,4 @@
-import { assessClaim, type Claim } from './claims.js';
+import { assessClaim, type Claim, type TestClaim } from './claims.js';
 import { appendFileSync, mkdirSync, rmSync } from 'node:fs';
 import { randomUUID } from 'node:crypto';
 import { join } from 'node:path';
@@ -34,7 +34,7 @@ export async function runAttempt(root: string, policy: Policy, task?: Task, chec
   const started = Date.now();
   const run = randomUUID();
   const checks: Result[] = [];
-  let matched = !task; // verify receives the explicit tests-pass claim from the caller.
+  let matched: TestClaim | undefined = task ? undefined : {}; // verify receives the explicit tests-pass claim from the caller.
   let observations: Attempt['observations'];
   const finish = (problem?: string): Attempt => {
     if (problem) checks.push({ id: 'attempt', advisory: false, outcome: 'unverified', reason: problem });
@@ -55,7 +55,7 @@ export async function runAttempt(root: string, policy: Policy, task?: Task, chec
         if (prepared.problem === 'interrupted') return finish('interrupted');
         if (prepared.problem || prepared.code !== 0) return finish('preparation-failed');
       }
-      const collector = new EventCollector(task.provider);
+      const collector = new EventCollector(task.provider, checkClaim ? policy.checks : undefined);
       const argv = task.provider === 'codex'
         ? ['codex', 'exec', '--ephemeral', '--json', '--sandbox', 'workspace-write', '-']
         : ['claude', '-p', '--output-format', 'stream-json', '--verbose', '--no-session-persistence',
@@ -70,7 +70,7 @@ export async function runAttempt(root: string, policy: Policy, task?: Task, chec
         } catch { invalid = true; }
       }, task.prompt);
       observations = collector.summary();
-      matched = collector.claimsTestsPass();
+      matched = collector.finalClaim();
       if (observations.interrupted) return finish('interrupted');
       if (result.problem) return finish(result.problem);
       if (result.code !== 0 || invalid || !observations.completed)

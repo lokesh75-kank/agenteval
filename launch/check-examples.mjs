@@ -46,7 +46,7 @@ try {
   const demo = run([join(examples, 'verify-fix.mjs')], 0);
   assert.ok(readFileSync(join(root, 'README.md'), 'utf8').includes(demo.trim()));
   const claims = run([join(examples, 'verify-fix.mjs'), '--claims'], 0);
-  assert.match(claims, /CONTRADICTED[\s\S]*UNVERIFIED[\s\S]*SUPPORTED/);
+  assert.ok(readFileSync(join(root, 'README.md'), 'utf8').includes(claims.trim()));
   check('langgraph', 'recordings', 1, 1, 'refund');
   check('langgraph', 'no-lookup', 0, 1, 'lookup_policy');
   check('openai', 'sample', 2, 3, 'Run 2');

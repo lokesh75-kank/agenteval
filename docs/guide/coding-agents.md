@@ -1,6 +1,6 @@
 # Evaluate a coding assistant
 
-This preview adds hooks and a command-line runner for Codex and Claude Code. Install it with `npm install --save-dev agenteval-core@0.4.1` in a trusted Node.js project. Run `npx agenteval verify` after defining your checks. The exercise below uses the source checkout so you can copy the example. Start with the [support demo](./getting-started) if you want to try AgentEval without signing into an assistant.
+This preview adds hooks and a command-line runner for Codex and Claude Code. Install it with `npm install --save-dev agenteval-core@0.5.0` in a trusted Node.js project. Run `npx agenteval verify` after defining your checks. The exercise below uses the source checkout so you can copy the example. Start with the [support demo](./getting-started) if you want to try AgentEval without signing into an assistant.
 
 [Run the offline example](./verify-fix) to see all three verdicts without a provider account.
 
@@ -89,10 +89,10 @@ checks:
 
 ## Check a completion claim
 
-These commands use the v0.5 development checkout. Build it with `pnpm build` and run the example from the repository root. The provider is scripted. The test runs locally.
+Try the installed example offline. The provider is scripted and the test runs locally.
 
 ```sh
-node examples/verify-fix.mjs --claims
+node node_modules/agenteval-core/examples/verify-fix.mjs --claims
 ```
 
 ```text
@@ -102,19 +102,31 @@ UNVERIFIED    The protected test changed (exit 1)
 SUPPORTED     answer() returns 42 with the original test (exit 0)
 ```
 
-After reviewing a project's checks, use `node "$AE" verify --claim tests-pass` to test that specific claim against the current files. It cannot determine who ran a command earlier. A passing result covers only the suites in the policy.
+After reviewing a project's checks, use `npx agenteval verify --claim tests-pass` to test that specific claim against the current files. It cannot determine who ran a command earlier. A passing result covers only the suites in the policy.
 
-For a managed run, add `--check-claims` to `code codex` or `code claude`. This requires a complete final answer such as “All tests passed.” or “Tests pass.” Longer explanations, test counts, quoted text and “Fixed.” stay unverified. The default report retains the claim category and verdict. Detailed capture remains opt-in.
+For a managed run, add `--check-claims` to `code codex` or `code claude`. AgentEval looks for an explicit result in the final answer. It accepts short English statements such as “All tests passed.” and a named command with counts after a brief edit summary.
 
-Support requires at least one required TAP or Vitest suite and complete passing counts across all configured test suites, including advisory suites. A failing test contradicts the claim. Skips, interrupted runs, changes to protected files and missing evidence prevent support. An exit code alone cannot establish a test count. An unverified or contradicted claim exits 1. Other required checks can also fail independently.
+```text
+Updated the function to return 42.
+
+`node --test check.mjs` passed (1 test, 0 failures).
+```
+
+A named command must match one configured test command. AgentEval allows the TAP or JSON reporter flag to be omitted. It only executes the trusted policy. A named result covers that check alone. Other required checks still gate the run. For a result with a count but no command, AgentEval requires exactly one configured test suite to avoid double counting.
+
+A complete run with a different count contradicts the claim. A conditional answer, an unsupported command, “Fixed.” or an answer outside the supported formats stays unverified. Claude Code can require separate permission to run tests in a noninteractive session. If the assistant reports a blocked test, an independent pass cannot establish that it ran the command.
+
+The report can include the policy check ID and reported count. Detailed capture remains opt-in. Interactive hooks record observations only. Claim detection runs in managed CLI trials.
+
+For “All tests passed”, support requires a required TAP or Vitest suite and complete passing counts across all configured test suites, including advisory suites. A failing test contradicts the claim. Skips, interrupted runs, changes to protected files and missing evidence prevent support. An exit code alone cannot establish a test count. An unverified or contradicted claim exits 1. Other required checks can also fail independently.
 
 ## Export a revision badge
 
-From a clean Git root with a committed policy, choose a new directory outside the repository. This development command runs the checks, applies the same test evidence rules and creates a local snapshot.
+From a clean Git root with a committed policy, choose a new directory outside the repository. This command runs the checks, applies the same test evidence rules and creates a local snapshot.
 
 ```sh
 output="$(mktemp -d)"
-node "$AE" verify --badge "$output/$(git rev-parse HEAD)"
+npx agenteval verify --badge "$output/$(git rev-parse HEAD)"
 ```
 
 Review `badge.svg` and `index.html` together. The report includes the revision, date, check IDs, attempts, test counts and failures. Review IDs for private information. AgentEval uploads nothing. If you decide to host both files, use an immutable path for that commit and replace the example URLs below.
