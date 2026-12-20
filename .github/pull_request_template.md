@@ -1,25 +1,19 @@
-<!-- Thanks for contributing to AgentEval! -->
+## What changed and why?
 
-## What does this PR do?
+<!-- Link the issue. Use Closes #123 for a complete fix or Refs #123 for partial work. -->
 
-<!-- A short description of the change and why. Link any related issue: Closes #123 -->
+## How can a reviewer check it?
 
-## Type of change
+<!-- Give the smallest command or steps, expected result and actual result.
+For a new scenario, show a failing case and its passing control. -->
 
-- [ ] Bug fix
-- [ ] New feature
-- [ ] Docs / examples
-- [ ] Refactor / chore
+## Checks
 
-## Checklist
+<!-- List the checks you ran and any you skipped. For code changes, run
+pnpm build, pnpm typecheck, pnpm lint and pnpm test. For site changes,
+run pnpm docs:build. See the contributor guide for focused checks. -->
 
-- [ ] `pnpm typecheck` passes
-- [ ] `pnpm lint` passes
-- [ ] `pnpm test` passes (added/updated tests for any behavior change)
-- [ ] `pnpm build` succeeds
-- [ ] No secrets, credentials, or personal data in the diff
-- [ ] Followed the contribution guidelines in [CONTRIBUTING.md](../CONTRIBUTING.md)
+- [ ] I added or updated tests for behavior changes, where applicable.
+- [ ] I checked the diff for secrets, private traces, personal data and generated reports.
 
-## Notes for reviewers
-
-<!-- Anything the maintainer should know: trade-offs, follow-ups, screenshots, etc. -->
+[Contributor guide](https://github.com/lokesh75-kank/agenteval/blob/main/CONTRIBUTING.md)
