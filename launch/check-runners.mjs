@@ -76,6 +76,24 @@ try {
   for (const check of bad.checks) assert.equal(check.failed, 1, JSON.stringify(check));
   console.log('All four failures counted independently.');
 
+  // Real omissions must not be credited as passes.
+  for (const [runner, [name, code]] of Object.entries(tests)) {
+    const suite = plan.suites.find(s => s.runner === runner).check;
+    write('agenteval.coding.yaml', JSON.stringify({ checks: [suite] }));
+    const skip = runner === 'pytest' ? 'import pytest\n@pytest.mark.skip\ndef test_later(): pass'
+      : runner === 'node' ? "require('node:test').skip('later', () => {});"
+      : "test.skip('later', () => {});";
+    write(runner + '/' + name, code + '\n' + skip + '\n');
+    const partial = verify(1, '--passed', '1');
+    assert.equal(partial.checks[0].omitted, 1, runner);
+    assert.equal(partial.claim.status, 'unverified', runner);
+    write(runner + '/' + name, code);
+    assert.equal(verify(0, '--passed', '1').claim.status, 'supported', runner);
+    const human = invoke(['verify', '--claim', 'tests-pass', '--passed', '12'], 1);
+    assert.ok(human.includes('test-count-mismatch') && human.includes('1 passed, 0 failed'), human);
+  }
+  console.log('All four runners reject incomplete evidence and incorrect counts.');
+
   // Check teardown errors, XPASS and empty collection in isolation.
   write('agenteval.coding.yaml', JSON.stringify({ checks: [plan.suites.find(s => s.runner === 'pytest').check] }));
   write('pytest/test_refund.py', 'import pytest\n@pytest.fixture(autouse=True)\ndef cleanup():\n    yield\n    assert False\n' + py.replace('42', '0'));

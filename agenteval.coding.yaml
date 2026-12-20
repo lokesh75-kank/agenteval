@@ -8,11 +8,13 @@ protect:
   - src/coding/events.test.ts
   - src/coding/hooks.test.ts
   - src/coding/runner.test.ts
+  - src/coding/suite.test.ts
+  - src/cli/setup.test.ts
 checks:
   - id: coding-tests
     kind: vitest
     command: node
-    args: [node_modules/vitest/vitest.mjs, run, src/coding, --reporter=json]
+    args: [node_modules/vitest/vitest.mjs, run, src/coding, src/cli/setup.test.ts, --reporter=json]
   - id: types
     kind: command
     command: node
