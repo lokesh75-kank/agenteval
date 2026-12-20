@@ -5,17 +5,19 @@ description: Review test commands and protected files before verifying coding as
 
 # Verify changes across test suites
 
-This guide covers the **v0.6.0 candidate**. Use the [published offline example](./verify-fix) with v0.5.0. The commands below assume you have installed the candidate tarball in your project. Check `npx agenteval --version` first. You need Git and Node.js 20+ on macOS or Linux.
+Use Node.js 20+, npm and Git on macOS or Linux. The examples use `agenteval-core` 0.6.0.
 
 ## Try the demo
 
 ```sh
-npx agenteval demo
+npx agenteval-core demo
 ```
 
 A scripted assistant reports passing tests. The demo runs real checks in temporary Git projects and cleans up afterward. Expect a contradicted claim, an unverified claim after a test edit and a supported claim after a fix. The outer command succeeds when those three results match. Use `demo --json` for the individual outcomes. The older `init --demo` scaffolds files for testing a support agent.
 
 ## Review your project
+
+For a Node project, install `npm install --save-dev agenteval-core` at the Git root. For Python, install `python -m pip install agenteval-python pytest` in an active virtual environment and replace `npx agenteval` with `agenteval` below.
 
 From the Git root with dependencies installed, run each step in order.
 

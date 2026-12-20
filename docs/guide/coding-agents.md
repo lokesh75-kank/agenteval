@@ -1,10 +1,10 @@
 # Evaluate a coding assistant
 
-This preview adds hooks and a command-line runner for Codex and Claude Code. Install it with `npm install --save-dev agenteval-core@0.5.0` in a trusted Node.js project. Run `npx agenteval verify` after defining your checks. The exercise below uses the source checkout so you can copy the example. Start with the [support demo](./getting-started) if you want to try AgentEval without signing into an assistant.
+This preview adds hooks and a command-line runner for Codex and Claude Code. Install it with `npm install --save-dev agenteval-core@0.6.0` in a trusted Node.js project. Run `npx agenteval verify` after defining your checks. The exercise below uses the source checkout so you can copy the example. Start with the [support demo](./getting-started) if you want to try AgentEval without signing into an assistant.
 
 [Run the offline example](./verify-fix) to see all three verdicts without a provider account.
 
-[Copy a GitHub Actions template](./github-actions) or [preview guided setup for four runners](./guided-setup).
+[Copy a GitHub Actions template](./github-actions) or [use guided setup for four runners](./guided-setup).
 
 ## See a real failure, then verify a fix
 
@@ -83,7 +83,7 @@ checks:
 ```
 
 - Choose public check IDs made of letters, digits, underscores and hyphens. IDs appear in reports. Provide each argument separately. AgentEval never selects commands from a recorded event.
-- `tap` reads Node's TAP totals. `vitest` expects the test runner's JSON on stdout, for example `node node_modules/vitest/vitest.mjs run --reporter=json`. A `command` check uses only the exit code, which suits lint and type checks.
+- `tap` reads Node's TAP totals. `vitest` expects the test runner's JSON on stdout, for example `node node_modules/vitest/vitest.mjs run --reporter=json`. `jest` reads Jest JSON and `pytest` collects counts through the bundled plugin. A `command` check uses only the exit code, which suits lint and type checks.
 - Each command has a five-minute default timeout. An optional top-level `prepare: [npm, ci, --ignore-scripts]` runs once per disposable copy before the assistant. Use a project-appropriate installer. Git-ignored dependencies are absent in the copy.
 - Git lists tracked and nonignored untracked files. Use a clean project with regular files. Symlinks and submodules are unsupported. Review untracked files for sensitive content. The disposable project starts with a new Git index and no commit history.
 - Protect the policy, tests and any other files that must remain unchanged. AgentEval checks protected file contents and checks whether Git-visible files changed during verification. Ignored files are outside that check. Keep generated coverage and build outputs ignored.
@@ -96,7 +96,7 @@ checks:
 Try the installed example offline. The provider is scripted and the test runs locally.
 
 ```sh
-node node_modules/agenteval-core/examples/verify-fix.mjs --claims
+npx agenteval-core demo
 ```
 
 ```text
@@ -116,13 +116,13 @@ Updated the function to return 42.
 `node --test check.mjs` passed (1 test, 0 failures).
 ```
 
-A named command must match one configured test command. AgentEval allows the TAP or JSON reporter flag to be omitted. It only executes the trusted policy. A named result covers that check alone. Other required checks still gate the run. For a result with a count but no command, AgentEval requires exactly one configured test suite to avoid double counting.
+A named command must match one configured test command at the Git root. For a nested suite, use `verify --claim tests-pass --suite <id> --passed <n>` to check a count explicitly. AgentEval allows the TAP or JSON reporter flag to be omitted. It only executes the trusted policy. A named result covers that check alone. Other required checks still gate the run. For a result with a count but no command, AgentEval requires exactly one configured test suite to avoid double counting.
 
 A complete run with a different count contradicts the claim. A conditional answer, an unsupported command, “Fixed.” or an answer outside the supported formats stays unverified. Claude Code can require separate permission to run tests in a noninteractive session. If the assistant reports a blocked test, an independent pass cannot establish that it ran the command.
 
 The report can include the policy check ID and reported count. Detailed capture remains opt-in. Interactive hooks record observations only. Claim detection runs in managed CLI trials.
 
-For “All tests passed”, support requires a required TAP or Vitest suite and complete passing counts across all configured test suites, including advisory suites. A failing test contradicts the claim. Skips, interrupted runs, changes to protected files and missing evidence prevent support. An exit code alone cannot establish a test count. An unverified or contradicted claim exits 1. Other required checks can also fail independently.
+For “All tests passed”, support requires at least one required Node, Vitest, Jest or pytest suite and complete passing counts across all configured test suites, including advisory suites. A failing test contradicts the claim. Skips, interrupted runs, changes to protected files and missing evidence prevent support. An exit code alone cannot establish a test count. An unverified or contradicted claim exits 1. Other required checks can also fail independently.
 
 ## Export a revision badge
 

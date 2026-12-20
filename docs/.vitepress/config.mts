@@ -22,7 +22,7 @@ export default defineConfig({
           { text: 'Getting started', link: '/guide/getting-started' },
           { text: 'Skill for coding assistants', link: '/guide/agent-skill' },
           { text: 'Coding agents (preview)', link: '/guide/coding-agents' },
-          { text: 'Guided setup (candidate)', link: '/guide/guided-setup' },
+          { text: 'Guided setup', link: '/guide/guided-setup' },
           { text: 'GitHub Actions templates', link: '/guide/github-actions' },
           { text: 'Core concepts', link: '/guide/concepts' },
         ],

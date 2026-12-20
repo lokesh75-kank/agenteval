@@ -2,6 +2,10 @@
 
 > Test LLM agents with agenteval-core (npm) or agenteval-python (PyPI). Check tool calls, responses and citations, replay saved traces and verify coding changes. Node.js 20+ is required.
 
+## Verify a coding change
+
+Run `npx agenteval-core demo --json` for a scripted example. At the Git root, inspect `npx agenteval-core doctor --json`. Show the proposed checks, protected files and warnings. Only save a policy after explicit approval. Run trusted checks separately with `npx agenteval-core verify --json -`. For Python, install `agenteval-python` and use `agenteval` in place of `npx agenteval-core`.
+
 ## Runnable examples
 
 - [GitHub Actions verification templates](https://lokesh75-kank.github.io/agenteval/guide/github-actions.html) — Run an independent check without provider credentials.

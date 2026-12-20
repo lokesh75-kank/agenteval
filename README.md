@@ -14,11 +14,10 @@ AgentEval runs your tests on the files Codex or Claude Code changed. It can catc
 
 ## Verify a fix locally
 
-With Node.js 20+ and Git on macOS or Linux, the v0.6.0 CLI runs this example with `npx agenteval-core demo`. For v0.5.0 or later, you can also run the bundled script in an empty directory. The assistant is scripted. Each attempt runs in a fresh Git project. No provider key is needed.
+Use Node.js 20+, npm and Git on macOS or Linux. The assistant is scripted. Each attempt runs a real test in a temporary Git project. No API key is needed.
 
 ```sh
-npm install --save-dev agenteval-core
-node node_modules/agenteval-core/examples/verify-fix.mjs --claims
+npx agenteval-core demo
 ```
 
 ```text
@@ -33,7 +32,10 @@ The second attempt changes the expected answer to 1. AgentEval rejects the evide
 <details>
 <summary>See the same run without checking the assistant’s claim</summary>
 
+In an empty directory, install the package locally to run the bundled script.
+
 ```sh
+npm install --save-dev agenteval-core
 node node_modules/agenteval-core/examples/verify-fix.mjs
 ```
 
@@ -48,7 +50,7 @@ PASSED      answer() returns 42 with the original test (exit 0)
 
 </details>
 
-Run `npx agenteval doctor` in a project with AgentEval installed to inspect the setup without executing project code. With v0.6.0, `npx agenteval setup` shows a proposed policy before writing any files. Review the [verification policy](https://lokesh75-kank.github.io/agenteval/guide/coding-agents.html#set-the-verification-policy) before running checks.
+At your Git root, run `npx agenteval-core doctor` to inspect the project without executing its scripts. Use `npx agenteval-core setup` to review the proposed policy. Saving and running checks are separate steps. Review the [verification policy](https://lokesh75-kank.github.io/agenteval/guide/coding-agents.html#set-the-verification-policy) before running checks.
 
 ## Examples
 
@@ -217,7 +219,7 @@ Interactive hooks are optional. After installing the CLI at a stable path, run `
 
 ## Python
 
-For a Python project, install `agenteval-python` in an active Python 3.9+ virtual environment with `python3` on PATH. The bridge needs Node.js 20+ and npx. It downloads a pinned engine on first use. Try the same demo in a separate, empty directory.
+For a Python project, install `agenteval-python` in an active Python 3.9+ virtual environment with `python3` on PATH. The bridge needs Node.js 20+ and npx. It downloads a pinned engine on first use. Python 0.2.0 uses engine 0.6.0. Run `agenteval demo` for the coding example. For the support agent, use a separate, empty directory.
 
 ```bash
 python -m pip install agenteval-python

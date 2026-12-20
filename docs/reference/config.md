@@ -82,9 +82,9 @@ agenteval <command> [scenarios] [flags]
 
 The optional `[scenarios]` positional (file / directory / `manifest.yaml`) overrides the config's `scenarios`.
 
-### Coding CLI in the v0.6.0 candidate
+### Coding CLI in v0.6.0
 
-[Preview guided setup](../guide/guided-setup) for `demo`, `doctor --json`, `setup --suites`, `setup --approve` and `verify --json -`. Use `verify --claim tests-pass --suite <id> --passed <n>` to check a supplied count. [CI templates](../guide/github-actions) also work with v0.5.0.
+[Guided setup](../guide/guided-setup) for `demo`, `doctor --json`, `setup --suites`, `setup --approve` and `verify --json -`. Use `verify --claim tests-pass --suite <id> --passed <n>` to check a supplied count. [CI templates](../guide/github-actions) also work with v0.5.0.
 
 ### `agenteval doctor`
 
