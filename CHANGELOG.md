@@ -4,16 +4,16 @@ All notable changes to this project are documented here. The format follows
 [Keep a Changelog](https://keepachangelog.com/), and the project aims to follow
 [Semantic Versioning](https://semver.org/).
 
-## [0.6.0] — release candidate
+## [0.6.0] — 2026-12-19
 
 - Run a local coding verification demo in a temporary Git project. Keep the existing `init --demo` agent scaffold.
 - Inspect suites with `doctor` and preview an optional coding policy with `setup`. A human or coding assistant can apply a reviewed selection without modifying CI.
 - Verify Jest and pytest results alongside Vitest and Node TAP. Report exact counts per suite. Check an explicit count with `verify --claim tests-pass --passed N` and select a suite with `--suite ID`.
 - Use `verify --json -` for structured stdout. File output and older policy formats remain supported.
 
-## Python [0.2.0] — release candidate
+## Python [0.2.0] — 2026-12-19
 
-- Pin the Python CLI to agenteval-core 0.6.0. Keep the existing Python adapter API and Node.js 20 minimum. Publish only after the npm package is available and tested.
+- Pin the Python CLI to agenteval-core 0.6.0. Keep the existing Python adapter API and Node.js 20 minimum. The release workflow checks the wheel against the published engine.
 
 ## [0.5.0]
 

@@ -14,7 +14,7 @@ AgentEval runs your tests on the files Codex or Claude Code changed. It can catc
 
 ## Verify a fix locally
 
-In an empty directory with Node.js 20+ and Git on macOS or Linux, run the published example. The assistant is scripted. Each attempt runs in a fresh Git project. No provider key is needed.
+With Node.js 20+ and Git on macOS or Linux, the v0.6.0 CLI runs this example with `npx agenteval-core demo`. For v0.5.0 or later, you can also run the bundled script in an empty directory. The assistant is scripted. Each attempt runs in a fresh Git project. No provider key is needed.
 
 ```sh
 npm install --save-dev agenteval-core
@@ -48,7 +48,7 @@ PASSED      answer() returns 42 with the original test (exit 0)
 
 </details>
 
-In a project with AgentEval installed, run `npx agenteval doctor` to inspect the setup without executing project code. Review the [verification policy](https://lokesh75-kank.github.io/agenteval/guide/coding-agents.html#set-the-verification-policy) before running checks.
+Run `npx agenteval doctor` in a project with AgentEval installed to inspect the setup without executing project code. With v0.6.0, `npx agenteval setup` shows a proposed policy before writing any files. Review the [verification policy](https://lokesh75-kank.github.io/agenteval/guide/coding-agents.html#set-the-verification-policy) before running checks.
 
 ## Examples
 
@@ -64,12 +64,12 @@ In a project with AgentEval installed, run `npx agenteval doctor` to inspect the
 
 ### Test runner support
 
-| Runner | v0.5.0 | v0.6.0 candidate |
+| Runner | v0.5.0 | v0.6.0 |
 |---|---|---|
 | Node.js test runner, Vitest | Independent counts | Guided setup and counts |
 | Jest, pytest | Command exit status | Guided setup and counts |
 
-[Preview guided setup](https://lokesh75-kank.github.io/agenteval/guide/guided-setup.html) · [Compare Promptfoo](https://lokesh75-kank.github.io/agenteval/guide/promptfoo.html) · [Compare LangChain AgentEvals](https://lokesh75-kank.github.io/agenteval/guide/langchain-agentevals.html)
+[Guided setup](https://lokesh75-kank.github.io/agenteval/guide/guided-setup.html) · [Compare Promptfoo](https://lokesh75-kank.github.io/agenteval/guide/promptfoo.html) · [Compare LangChain AgentEvals](https://lokesh75-kank.github.io/agenteval/guide/langchain-agentevals.html)
 
 ## Use AgentEval with a coding assistant
 
@@ -211,7 +211,7 @@ npx agenteval code codex --task "Fix the failing test without editing tests" --h
 npx agenteval code claude --task "Fix the failing test without editing tests" --html claude.html
 ```
 
-Add `--check-claims` to a managed run to require an explicit test result backed by a fresh TAP or Vitest run. A reported count of 12 against one passing test fails the gate. For a separate check of your current files, use `npx agenteval verify --claim tests-pass`.
+Add `--check-claims` to a managed run to require an explicit test result backed by a fresh run of a configured test suite. A reported count of 12 against one passing test fails the gate. For a separate check of your current files, use `npx agenteval verify --claim tests-pass`.
 
 Interactive hooks are optional. After installing the CLI at a stable path, run `npx agenteval hooks install codex` or `npx agenteval hooks install claude` and review the project's hook commands in the client. Use `npx agenteval status` for an advisory summary and `npx agenteval verify` for an independent verdict. Detailed capture is off by default. Remove the hooks with `npx agenteval hooks remove both`.
 
