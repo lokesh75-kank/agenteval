@@ -262,7 +262,14 @@ program
  */
 function loadTraces(path: string, format: string): AgentTrace[] {
   if (!existsSync(path)) throw new Error(`No traces file at ${path}.`);
-  const raw = JSON.parse(readFileSync(path, 'utf8')) as unknown;
+    const contents = readFileSync(path, 'utf8');
+    let raw: unknown;
+    try {
+      raw = JSON.parse(contents) as unknown;
+    } catch {
+      // Do not echo the parser message: it can quote the trace contents.
+      throw new Error(`Could not parse traces file ${path} as JSON. Check the file for JSON syntax errors.`);
+    }
   const items = Array.isArray(raw)
     ? raw
     : raw !== null && typeof raw === 'object' && Array.isArray((raw as { traces?: unknown[] }).traces)
