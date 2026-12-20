@@ -298,15 +298,15 @@ See [AGENTS.md](./AGENTS.md) for the canonical integration pattern (written for 
 - [Expand the regulated scenario set into a real benchmark](https://github.com/lokesh75-kank/agenteval/issues/2)
 - [More LLM-judge providers + an offline/heuristic judge](https://github.com/lokesh75-kank/agenteval/issues/4)
 - [Improve grounding precision](https://github.com/lokesh75-kank/agenteval/issues/5)
-- More ingest adapters (OpenHands, AutoGen) - [good first issues](https://github.com/lokesh75-kank/agenteval/issues?q=is%3Aissue+is%3Aopen+label%3A%22good+first+issue%22)
+- Trace adapters for [OpenHands](https://github.com/lokesh75-kank/agenteval/issues/7) and [AutoGen](https://github.com/lokesh75-kank/agenteval/issues/47)
 
 ## Contributing
 
-Contributions land via pull request (`main` is protected; CI must pass and a
-maintainer reviews). Start with [CONTRIBUTING.md](./CONTRIBUTING.md) - ingest
-adapters are the best first contribution. Security reports go through
-[private vulnerability reporting](./SECURITY.md), not public issues. All
-participation is covered by the [Code of Conduct](./CODE_OF_CONDUCT.md).
+[Run your first check](https://github.com/lokesh75-kank/agenteval/blob/main/CONTRIBUTING.md#run-your-first-check) without a provider key. Pick a [good first issue](https://github.com/lokesh75-kank/agenteval/issues?q=is%3Aissue+is%3Aopen+label%3A%22good+first+issue%22) or browse [all help wanted](https://github.com/lokesh75-kank/agenteval/issues?q=is%3Aissue+is%3Aopen+label%3A%22help+wanted%22).
+
+Two community projects are looking for contributors. Help document a reproducible failure for the [AI Failure Museum](https://github.com/lokesh75-kank/agenteval/issues/37) or build a [bug-fix task for AgentEval Arena](https://github.com/lokesh75-kank/agenteval/issues/41).
+
+Follow the [Code of Conduct](./CODE_OF_CONDUCT.md) and [report security issues privately](./SECURITY.md).
 
 Releases ship from CI via trusted publishing on both registries: see the
 [CHANGELOG](./CHANGELOG.md) and [GitHub Releases](https://github.com/lokesh75-kank/agenteval/releases).

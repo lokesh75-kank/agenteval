@@ -1,102 +1,102 @@
 # Contributing to AgentEval
 
-Thanks for your interest. AgentEval is early and contributions, issues, and
-feedback are all welcome.
+A first contribution can be a single failing test, a runnable example or a clearer error message. You can run the examples below without a model account or API key.
 
-## How changes land
+## Pick a task
 
-`main` is protected: nobody pushes to it directly, maintainers included.
-Every change follows the same path:
+Browse [good first issues](https://github.com/lokesh75-kank/agenteval/issues?q=is%3Aissue+is%3Aopen+label%3A%22good+first+issue%22) or [all help wanted](https://github.com/lokesh75-kank/agenteval/issues?q=is%3Aissue+is%3Aopen+label%3A%22help+wanted%22). Check the issue, comments and linked PRs for work in progress. A short comment describing what you plan to try helps others coordinate.
 
-1. Fork the repo (maintainers: branch) and make your change on a branch.
-2. Open a pull request against `main`. The PR template guides what to include.
-3. CI must pass: the `build` job (typecheck, lint, vitest, tsup build) and the
-   `python-bridge` job (pytest plus the demo run end to end).
-4. A maintainer reviews and squash-merges. Squash keeps `main` one commit per
-   PR, so write a PR title that works as a commit subject.
+| If you like working on | Example task | Start here |
+|---|---|---|
+| YAML and examples | [Catch a forbidden tool call](https://github.com/lokesh75-kank/agenteval/issues/39) | [Assertions](docs/reference/assertions.md) |
+| Docs | [Start the AI Failure Museum](https://github.com/lokesh75-kank/agenteval/issues/37) | [Offline coding demo](docs/guide/verify-fix.md) |
+| TypeScript | [Fix duplicate retrieval hits](https://github.com/lokesh75-kank/agenteval/issues/43) | [Metrics tests](src/metrics/metrics.test.ts) |
+| Python | [Replay saved traces](https://github.com/lokesh75-kank/agenteval/issues/44) | [Python bridge](python/README.md) |
+| Benchmarks | [Design the first AgentEval Arena task](https://github.com/lokesh75-kank/agenteval/issues/41) | [Coding fixture](examples/coding-agent/) |
 
-Merging to `main` does not publish anything. Releases are cut separately by
-maintainers (see "Releasing" below), typically batching several merged PRs.
+For a new public API or a larger change, share a small example in an issue first. If you're stuck, post the command, what you expected and the sanitized output. Follow our [Code of Conduct](CODE_OF_CONDUCT.md).
 
-The Python package in `python/` (`agenteval-python` on PyPI) is a thin bridge
-to the engine and versions independently of the npm package.
+## Run your first check
 
-## Development setup
+Use Git, Node.js 20 or newer and pnpm 10. Check with `node --version` and `pnpm --version`. The coding demo runs on macOS or Linux. [Fork the repository](https://github.com/lokesh75-kank/agenteval/fork), then replace YOUR-USERNAME with your GitHub username.
 
-```bash
-git clone https://github.com/lokesh75-kank/agenteval.git
+```sh
+git clone https://github.com/YOUR-USERNAME/agenteval.git
 cd agenteval
-pnpm install
+git remote add upstream https://github.com/lokesh75-kank/agenteval.git
+git switch -c my-first-change
+pnpm install --frozen-lockfile
 pnpm build
+node examples/verify-fix.mjs
+```
+
+Expect `FAILED`, `UNVERIFIED`, then `PASSED`. The script reproduces a broken function, a changed test and a real fix in temporary copies. The script itself exits 0 when all three match.
+
+### Make one assertion fail
+
+Run these commands separately from the repository root. They use the local build and saved recordings.
+
+```sh
+d=examples/evaluation/langgraph
+node dist/cli/index.js eval "$d/check.yaml" --format langgraph --traces "$d/recordings.json"
+node dist/cli/index.js eval "$d/check.yaml" --format langgraph --traces "$d/no-lookup.json"
+```
+
+The first command exits 0. The second exits 1 because the trace has the right answer but lacks `lookup_policy`. Compare the two recordings with [the scenario](examples/evaluation/langgraph/check.yaml). Rebuild with `pnpm build` after changing CLI source. If you see no matching trace, compare `input.user_message` with the recorded user message, including punctuation and spaces.
+
+## Test your change
+
+| Area | Focused check from the repository root |
+|---|---|
+| One TypeScript file | `pnpm exec vitest run src/metrics/metrics.test.ts` (substitute your test path) |
+| Trace adapters | `pnpm exec vitest run src/ingest` |
+| Packaged examples | `pnpm build && node launch/check-examples.mjs` |
+| Documentation | `pnpm docs:dev` to preview, then `pnpm docs:build` |
+| Python bridge | With Python 3.11 in a virtual environment, run `python -m pip install -e ./python pytest` and `python -m pytest python/tests -q` |
+
+For behavior changes, add a regression test and check that it fails before your fix. Keep fixtures small and deterministic. Match the surrounding TypeScript style, avoid unnecessary `any` and inject dependencies where possible.
+
+Run the full engine checks before submitting code.
+
+```sh
+pnpm build
+pnpm typecheck
+pnpm lint
 pnpm test
+node launch/check-examples.mjs
 ```
 
-Requirements: Node >= 20, pnpm.
+## Open a pull request
 
-## Project layout
+1. Review `git diff` and `git status --short`. Keep the change focused. Use synthetic data. Remove credentials, personal information, raw session logs and generated reports.
+2. Stage the specific files you changed, commit them and run `git push -u origin HEAD`.
+3. The default branch is protected. Open a PR from your fork into `lokesh75-kank/agenteval:main`. Use a draft if you want early feedback. Include the problem, the change and the commands you ran. Use `Closes #123` for a complete fix or `Refs #123` for part of a larger task.
+4. Check the CI results. If a check fails, open its log and reproduce that command locally. Push follow-up commits to the same branch. A maintainer reviews and squash-merges accepted PRs. Releases happen separately.
 
-```
-src/core/        AgentTrace + AgentAdapter, runner, YAML loader
-src/assertions/  the assertion evaluator
-src/grounding/   uncited-claim / citation / quote / coherence checks + presets
-src/judge/       LLM-as-judge (self-consistency)
-src/llm/         provider-agnostic clients + cost
-src/ingest/      OpenTelemetry / LangSmith -> AgentTrace
-src/report/      console / json / html renderers
-src/cli/         the agenteval CLI
-src/mcp/         the MCP server
-bench/regulated/ starter scenario set
-```
+## Find the relevant code
 
-## Before opening a PR
+| Path | Responsibility |
+|---|---|
+| `src/core/`, `src/assertions/` | Trace types, scenario loading, validation and execution |
+| `src/ingest/`, `src/adapters/` | Third-party recordings, replay and subprocesses |
+| `src/coding/` | Hooks, managed trials and independent verification |
+| `src/grounding/`, `src/metrics/` | Citation and retrieval checks |
+| `src/judge/`, `src/llm/` | Optional model-based evaluation |
+| `src/report/`, `src/cli/`, `src/mcp/` | Reports and entry points |
+| `test/`, `examples/`, `bench/` | Integration tests, runnable examples and benchmarks |
 
-Run the full check locally - CI runs the same:
+## Add a trace adapter
 
-```bash
-pnpm typecheck   # tsc --noEmit
-pnpm lint        # eslint
-pnpm test        # vitest
-pnpm build       # tsup
-```
+1. Start from [the LangGraph transform](src/ingest/langgraph.ts). Document the source format and version. Implement a pure `<format>ToTrace(raw: unknown): AgentTrace` in `src/ingest/<format>.ts` using [the trace contract](src/core/trace.ts).
+2. Preserve tool order and available evidence. Handle partial or malformed input without throwing or inventing missing results. Add a synthetic success case and a malformed case to [the ingest tests](src/ingest/ingest.test.ts).
+3. Re-export the function from **both** [the ingest module](src/ingest/index.ts) and [the package entry point](src/index.ts). Document the mapping and its limits in the README.
+4. If the issue includes CLI support, update the format help, loader and errors in `src/cli/index.ts`. Use [the LangGraph CLI test](test/cli-langgraph.test.ts) as a reference for replay coverage.
 
-Please:
-- Add or update tests for any behavior change (the suite is the contract).
-- Keep modules pure where they already are; inject dependencies rather than
-  reaching for global state or a database.
-- Match the surrounding code style. No `any` unless genuinely unavoidable.
-- Avoid the em dash in prose and comments.
+## Share a reproducible failure
 
-## Adding an ingest adapter
+Start from a synthetic example. Include the task, the smallest input that reproduces it, the check that catches it, and a corrected control. Mark scripted failures explicitly. Test both outcomes from a clean directory. A contributor should be able to check the result without access to your account.
 
-Adapters map a third-party trace format (LangGraph, OpenHands, AutoGen, ...)
-into AgentEval's `AgentTrace` so existing traces can be evaluated without
-changing the agent. They are the best first contribution: small, pure, and
-well-templated by the two that exist (`src/ingest/otel.ts`,
-`src/ingest/langsmith.ts`).
-
-The pattern:
-
-1. Create `src/ingest/<format>.ts` exporting one pure function,
-   `<format>ToTrace(raw: unknown): AgentTrace`. The target type is
-   `AgentTrace` in `src/core/trace.ts`.
-2. Be defensive, never throw. Real-world traces are messy; degrade to a
-   best-effort trace (empty `toolCalls`, missing citations) rather than
-   erroring. See how `otel.ts` handles multiple attribute encodings.
-3. Re-export it from `src/ingest/index.ts` (it flows out through
-   `src/index.ts` automatically).
-4. Add fixtures and tests in `src/ingest/ingest.test.ts`, including at least
-   one malformed-input case proving it degrades instead of throwing.
-5. Mention the new format in the README's "Ingest existing traces" section.
-
-If you want a format supported but don't want to build it, open a
-[new-adapter issue](https://github.com/lokesh75-kank/agenteval/issues/new?template=new_adapter.yml)
-with a sample trace.
-
-## Reporting issues
-
-Open a GitHub issue with a minimal repro (a small `AgentTrace` or scenario that
-shows the problem) and what you expected. Security-sensitive reports: please
-open a private advisory rather than a public issue.
+Use the [issue chooser](https://github.com/lokesh75-kank/agenteval/issues/new/choose) for bug reports, proposed failure cases and [adapter requests](https://github.com/lokesh75-kank/agenteval/issues/new?template=new_adapter.yml). Report security issues [privately](SECURITY.md). Only run trusted project configurations and verification commands.
 
 ## Releasing (maintainers)
 
