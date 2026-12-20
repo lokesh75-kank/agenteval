@@ -4,6 +4,8 @@ This preview adds hooks and a command-line runner for Codex and Claude Code. Ins
 
 [Run the offline example](./verify-fix) to see all three verdicts without a provider account.
 
+[Copy a GitHub Actions template](./github-actions) or [preview guided setup for four runners](./guided-setup).
+
 ## See a real failure, then verify a fix
 
 Use Node 20+, Git and pnpm on macOS or Linux. Run these commands from the AgentEval repository root. The disposable exercise contains a function that returns 1 and a test that expects 42.

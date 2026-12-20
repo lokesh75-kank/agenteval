@@ -1,7 +1,7 @@
 """Locating and invoking the AgentEval engine (npm: agenteval-core).
 
 The Python package is a bridge: all evaluation logic lives in the Node engine.
-This module pins the engine version (bump in lockstep with npm releases) and
+This module pins the engine version (publish after npm verification) and
 runs it via npx, which caches the package after the first call.
 """
 
@@ -15,7 +15,7 @@ import sys
 from typing import List
 
 ENGINE_PACKAGE = "agenteval-core"
-ENGINE_VERSION = "0.3.0"
+ENGINE_VERSION = "0.6.0"
 MIN_NODE_MAJOR = 20
 
 _INSTALL_HELP = (

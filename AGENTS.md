@@ -2,6 +2,10 @@
 
 Choose a path based on the project language and the evidence available.
 
+## Verify coding changes
+
+Check the installed version first. Use `agenteval doctor --json` for read-only inspection. For v0.6.0, [preview the selected suites](https://lokesh75-kank.github.io/agenteval/guide/guided-setup.html) with `agenteval setup --json`. Show the policy and warnings to the user. A preview digest identifies a proposal and never substitutes for user approval. Only save an explicitly approved selection. Run trusted checks separately with `agenteval verify --json -`. On v0.5.0 use `verify --json <file>` with an existing reviewed policy. Report missing evidence, omitted tests and counts per suite. Keep project files and session data local.
+
 ## What this library does
 
 AgentEval checks tool calls, answers and citations. Repeat a scenario or replay recorded attempts to see which checks failed. Use the JSON output for per-run data and HTML for review.

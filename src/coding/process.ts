@@ -4,12 +4,12 @@ import type { ProcessResult } from './checks.js';
 // Drain both pipes, but never forward subprocess output to the terminal or CI.
 // Provider events are consumed line by line. Buffer only verifier reports.
 export function execute(argv: string[], cwd: string, timeoutMs: number, runId: string,
-  line?: (value: string) => void, input?: string): Promise<ProcessResult> {
+  line?: (value: string) => void, input?: string, extraEnv?: Record<string, string>): Promise<ProcessResult> {
   return new Promise(resolve => {
     const env = Object.fromEntries(Object.entries(process.env).filter(([k]) =>
       !['GIT_DIR', 'GIT_WORK_TREE', 'GIT_INDEX_FILE', 'GIT_COMMON_DIR'].includes(k)));
     const child = spawn(argv[0]!, argv.slice(1), {
-      cwd, env: { ...env, AGENTEVAL_RUN_ID: runId },
+      cwd, env: { ...env, ...extraEnv, AGENTEVAL_RUN_ID: runId },
       stdio: ['pipe', 'pipe', 'ignore'], detached: process.platform !== 'win32',
     });
     let buffer = '';

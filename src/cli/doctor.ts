@@ -1,3 +1,4 @@
+import { describeSuites, preview, registerSetup } from './setup.js';
 import { lstatSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import type { Command } from 'commander';
@@ -18,7 +19,7 @@ function file(root: string, name: string) {
   } catch { return 'unchecked'; }
 }
 
-// Only fixed filenames and known dependency names leave the reader. Never load
+// Only known dependencies and reviewed suite metadata enter the preview. Never load
 // project modules, resolve package scripts or execute verification commands.
 export function inspectProject(root: string) {
   const steps: string[] = [];
@@ -47,13 +48,14 @@ export function inspectProject(root: string) {
     try {
       const { checks, protect } = readPolicy(join(root, name));
       requiredSuites = checks.filter(c => !c.advisory && c.kind !== 'command').length;
-      if (!requiredSuites) steps.push('Add a required tap or vitest check to collect test counts.');
+      if (!requiredSuites) steps.push('Add a required tap, vitest, jest or pytest check to collect test counts.');
       if (!protect.length) steps.push('List the tests and policy under protect to catch edits during a trial.');
       if (requiredSuites && protect.length) steps.push('Review the policy commands before running agenteval verify.');
     } catch { policy = 'unchecked'; }
   }
   if (policy === 'unchecked') steps.push('Review agenteval.coding.yaml. AgentEval could not validate this policy.');
-  if (!config && policy === 'missing') {
+  const setup = preview(root);
+  if (!config && policy === 'missing' && !setup.suites.length) {
     steps.push('No default evaluation config found. Preview the available templates with agenteval init --help.');
   }
   if (config) {
@@ -61,10 +63,14 @@ export function inspectProject(root: string) {
     else if (baseline === 'missing') steps.push('No default baseline found. Review the adapter and scenarios before running agenteval baseline.');
     else steps.push('Review the scenarios and baseline before running agenteval check.');
   }
-  return { manifest, dependencies, config: config ?? null, baseline, policy, requiredSuites, steps };
+  if (policy === 'missing' && setup.suites.length) {
+    steps.push(setup.blocked ?? 'Review the proposed checks with npx agenteval-core setup.');
+  }
+  return { manifest, dependencies, config: config ?? null, baseline, policy, requiredSuites, steps, setup };
 }
 
 export function registerDoctor(program: Command) {
+  registerSetup(program);
   program.command('doctor').description('Inspect local evaluation setup without executing project code')
     .option('--json', 'print machine-readable findings')
     .action(({ json }) => {
@@ -74,6 +80,8 @@ export function registerDoctor(program: Command) {
         ...info.dependencies.map(name => 'Dependency · ' + name),
         'Config · ' + (info.config ?? 'no default file'),
         'Coding policy · ' + info.policy + ' · required test suites ' + info.requiredSuites,
+        ...describeSuites(info.setup),
+        ...info.setup.warnings,
         ...info.steps.map(step => '  ' + step),
       ].join('\n'));
     });

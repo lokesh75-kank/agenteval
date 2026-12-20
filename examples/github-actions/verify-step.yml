@@ -1,0 +1,21 @@
+- name: Verify the checkout
+  shell: bash
+  run: |
+    set -euo pipefail
+    result=0
+    ./node_modules/.bin/agenteval verify \
+      --json "$RUNNER_TEMP/checks.json" \
+      --html "$RUNNER_TEMP/checks.html" || result=$?
+    node --input-type=module <<'JS' >> "$GITHUB_STEP_SUMMARY"
+    import { readFileSync } from 'node:fs';
+    const report = JSON.parse(readFileSync(process.env.RUNNER_TEMP + '/checks.json', 'utf8'));
+    console.log('## AgentEval · ' + report.verdict);
+    for (const attempt of report.attempts) {
+      for (const check of attempt.checks) {
+        const counts = check.passed === undefined ? '' :
+          ' · ' + check.passed + ' passed, ' + check.failed + ' failed, ' + (check.omitted ?? 0) + ' omitted';
+        console.log('- ' + check.id + ' · ' + check.outcome + ' · ' + check.reason + counts);
+      }
+    }
+    JS
+    exit "$result"

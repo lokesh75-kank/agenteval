@@ -13,7 +13,8 @@ export type Claim = TestClaim & {
 function matchesCommand(check: Check, command: string) {
   const words = [check.command, ...check.args];
   if (!words.every(word => /^[\w./=:@-]+$/.test(word))) return false;
-  const reporter = check.kind === 'tap' ? '--test-reporter=tap' : '--reporter=json';
+  const reporter = check.kind === 'tap' ? '--test-reporter=tap'
+    : check.kind === 'jest' ? '--json' : check.kind === 'vitest' ? '--reporter=json' : '';
   return words.join(' ') === command ||
     (!words.includes('--') && words.filter(word => word !== reporter).join(' ') === command);
 }
@@ -63,7 +64,8 @@ export function detectClaim(text: unknown, checks: Check[]): TestClaim | undefin
   let checkId: string | undefined;
   if (named) {
     const suites = checks.filter(c => c.kind !== 'command' && matchesCommand(c, named[1]!));
-    if (suites.length !== 1) return;
+    // A bare argv does not establish the working directory of a nested suite.
+    if (suites.length !== 1 || suites[0]!.cwd) return;
     checkId = suites[0]!.id;
     result = named[2]!.replace(/^pass(?:ed|es)?(?=[ (,:—–-]|$)/i, 'tests passed');
   }

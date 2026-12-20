@@ -40,6 +40,13 @@ body:
     validations:
       required: true
   - type: checkboxes
+    id: listing
+    attributes:
+      label: Optional project listing
+      options:
+        - label: This check is merged into the default branch.
+        - label: I have permission for AgentEval to feature the project name and link publicly.
+  - type: checkboxes
     id: consent
     attributes:
       label: Public sharing

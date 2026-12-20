@@ -16,6 +16,8 @@ interface Options {
   json?: string;
   html?: string;
   claim?: string;
+  passed?: string;
+  suite?: string;
   checkClaims?: boolean;
   badge?: string;
 }
@@ -33,10 +35,17 @@ async function run(opts: Options, task?: Task) {
     revision: cleanRevision(process.cwd(), opts.config),
   } : undefined;
   const policy = readPolicy(opts.config);
+  if ((opts.passed !== undefined || opts.suite !== undefined) && !opts.claim)
+    throw new Error('Use --claim tests-pass with --passed or --suite.');
+  if (opts.passed !== undefined && (!/^[1-9]\d*$/.test(opts.passed) || !Number.isSafeInteger(Number(opts.passed))))
+    throw new Error('Expected a positive integer for --passed.');
+  if (opts.suite !== undefined && !policy.checks.some(c => c.id === opts.suite && c.kind !== 'command' && !c.advisory))
+    throw new Error('Expected a required test suite ID for --suite.');
+  const explicitClaim = { checkId: opts.suite, claimedPassed: opts.passed ? Number(opts.passed) : undefined };
   const checkClaim = opts.claim === 'tests-pass' || !!snapshot || opts.checkClaims;
   const attempts: Attempt[] = [];
   for (let i = 0; i < expected; i++) {
-    const attempt = await runAttempt(process.cwd(), policy, task, checkClaim);
+    const attempt = await runAttempt(process.cwd(), policy, task, checkClaim, explicitClaim);
     attempts.push(attempt);
     if (attempt.checks.some(c => c.reason === 'interrupted')) break;
   }
@@ -47,11 +56,12 @@ async function run(opts: Options, task?: Task) {
     }
     exportBadge(snapshot.directory, report, snapshot.revision);
   }
-  console.log(terminal(report));
+  if (opts.json !== '-') console.log(terminal(report));
   if (snapshot) console.log('Review badge.svg and index.html before sharing. Tested revision ' + snapshot.revision);
   if (report.verdict !== 'passed') process.exitCode = 1;
   const summary = JSON.stringify(report, null, 2) + '\n';
-  if (opts.json) writeFileSync(opts.json, summary);
+  if (opts.json === '-') process.stdout.write(summary);
+  else if (opts.json) writeFileSync(opts.json, summary);
   if (!process.env.CI) {
     const directory = join(stateDir(process.cwd()), 'reports');
     try {
@@ -69,11 +79,13 @@ export function registerCoding(program: Command) {
   registerHooks(program);
   const common = (cmd: Command) => cmd
     .option('-c, --config <path>', 'trusted coding verification YAML', 'agenteval.coding.yaml')
-    .option('--json <path>', 'save sanitized coding summary')
+    .option('--json <path>', 'save sanitized coding summary, or use - for stdout')
     .option('--html <path>', 'save self-contained report');
   common(program.command('verify').description('Run configured checks on the current Git working files'))
     .option('--badge <directory>', 'export a revision badge and HTML report, requiring tests-pass evidence')
     .option('--claim <kind>', 'require evidence for tests-pass')
+    .option('--passed <number>', 'compare an explicit passed count with fresh results')
+    .option('--suite <id>', 'scope an explicit claim to one required suite')
     .action((opts: Options) => run(opts));
   common(program.command('code <provider>').description('Run codex or claude in a disposable Git copy and verify changes'))
     .requiredOption('--task <text>', 'coding task for the assistant')

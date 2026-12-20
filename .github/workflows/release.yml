@@ -72,6 +72,10 @@ jobs:
         with:
           python-version: '3.11'
 
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
       - name: Check tag matches pyproject version
         run: |
           TAG_VERSION="${GITHUB_REF_NAME#py-v}"
@@ -90,6 +94,15 @@ jobs:
         run: |
           pip install build
           python -m build python/ --outdir dist/
+
+      - name: Verify the installed wheel with its published npm engine
+        run: |
+          python -m venv "$RUNNER_TEMP/bridge"
+          source "$RUNNER_TEMP/bridge/bin/activate"
+          python -m pip install pytest dist/*.whl
+          engine=$(python -c 'from agenteval._engine import ENGINE_VERSION; print(ENGINE_VERSION)')
+          test "$(npm view "agenteval-core@$engine" version)" = "$engine"
+          python launch/check-python.py
 
       - uses: actions/upload-artifact@v4
         with:

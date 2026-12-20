@@ -7,7 +7,8 @@ export type Check = {
   id: string;
   command: string;
   args: string[];
-  kind: 'vitest' | 'tap' | 'command';
+  cwd?: string;
+  kind: 'vitest' | 'tap' | 'jest' | 'pytest' | 'command';
   advisory: boolean;
 };
 
@@ -47,17 +48,19 @@ export function readPolicy(file: string): Policy {
   const ids = new Set<string>();
   const checks = data.checks.map((entry, i): Check => {
     if (!entry || typeof entry !== 'object' ||
-        Object.keys(entry).some(k => !['id', 'command', 'args', 'advisory', 'kind'].includes(k)) ||
+        Object.keys(entry).some(k => !['id', 'command', 'args', 'cwd', 'advisory', 'kind'].includes(k)) ||
         typeof entry.id !== 'string' || !/^[a-zA-Z0-9_-]{1,48}$/.test(entry.id) || ids.has(entry.id) ||
         typeof entry.command !== 'string' || !entry.command.trim() || entry.command.includes('\0') ||
         (entry.args !== undefined && !strings(entry.args)) ||
         (entry.advisory !== undefined && typeof entry.advisory !== 'boolean') ||
-        !['tap', 'vitest', 'command'].includes(entry.kind)) {
+        (entry.cwd !== undefined && (typeof entry.cwd !== 'string' ||
+          entry.cwd.split('/').some((p: string) => !/^[a-zA-Z0-9_@-][\w.@-]*$/.test(p)))) ||
+        !['tap', 'vitest', 'jest', 'pytest', 'command'].includes(entry.kind)) {
       throw new Error(`Invalid or duplicate coding check at position ${i + 1}.`);
     }
     ids.add(entry.id);
     return { id: entry.id, advisory: entry.advisory ?? false, kind: entry.kind,
-      command: entry.command, args: entry.args ?? [] };
+      command: entry.command, cwd: entry.cwd, args: entry.args ?? [] };
   });
   if (checks.every(c => c.advisory)) throw new Error('Configure at least one required check.');
   const { timeoutMs = 300000, protect = [], prepare } = data;
@@ -78,13 +81,17 @@ export interface ProcessResult {
 }
 
 function counts(kind: Check['kind'], output: string) {
-  if (kind === 'vitest') {
+  if (kind === 'vitest' || kind === 'jest' || kind === 'pytest') {
     try {
       const r = JSON.parse(output);
+      if (kind === 'pytest' && r.complete !== true) return;
       const pending = [r.numPendingTests, r.numTodoTests].filter(n => n !== undefined);
-      if (typeof r.success !== 'boolean' || !Number.isSafeInteger(r.numTotalTests) ||
-          pending.some(n => !Number.isSafeInteger(n) || n < 0) ||
-          r.numPassedTests + r.numFailedTests + Math.max(0, ...pending) > r.numTotalTests) return;
+      const numbers = [r.numTotalTests, r.numPassedTests, r.numFailedTests, ...pending];
+      if (typeof r.success !== 'boolean' || numbers.some(n => !Number.isSafeInteger(n) || n < 0)) return;
+      // Vitest can include todo in pending. Jest reports them separately.
+      const skipped = kind === 'jest' ? pending.reduce((sum, n) => sum + n, 0) : Math.max(0, ...pending);
+      if (r.numPassedTests + r.numFailedTests + skipped > r.numTotalTests) return;
+      if (kind === 'jest' && (r.wasInterrupted || (r.success && (r.numFailedTestSuites || r.snapshot?.failure)))) return;
       return { total: r.numTotalTests, passed: r.numPassedTests, failed: r.numFailedTests, ok: r.success };
     } catch { return; }
   }
@@ -115,6 +122,8 @@ export function scoreCheck(check: Check, result: ProcessResult): Result {
   const { passed, failed } = metrics;
   const omitted = metrics.total - passed - failed;
   const totals = { ...base, passed, failed, ...(omitted ? { omitted } : {}) };
+  if (check.kind === 'pytest' && (code === 2 || code === 3 || code === 4))
+    return { ...totals, outcome: 'unverified', reason: 'incomplete-test-run' };
   if (!passed && !failed) return { ...totals, outcome: 'unverified', reason: 'no-tests' };
   if (failed || code !== 0 || !metrics.ok)
     return { ...totals, outcome: 'failed', reason: 'suite-failed' };

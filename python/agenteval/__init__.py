@@ -46,7 +46,7 @@ __all__ = [
     "write_traces",
 ]
 
-__version__ = "0.1.0"
+__version__ = "0.2.0"
 
 
 @dataclasses.dataclass

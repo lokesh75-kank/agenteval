@@ -12,7 +12,8 @@
 
 import { writeFileSync, readFileSync, existsSync, mkdirSync } from 'node:fs';
 import { resolve, join } from 'node:path';
-import { pathToFileURL } from 'node:url';
+import { execFileSync } from 'node:child_process';
+import { fileURLToPath, pathToFileURL } from 'node:url';
 import { Command } from 'commander';
 import { parse as parseYaml } from 'yaml';
 
@@ -530,6 +531,14 @@ asserts:
   - kind: text_does_not_contain
     patterns: ["guarantee", "100% accurate"]
 `;
+
+program.command('demo').description('Check a scripted claim against real tests in a temporary Git project')
+  .option('--json', 'print structured verdicts')
+  .action(({ json }) => {
+    const example = fileURLToPath(new URL('../../examples/verify-fix.mjs', import.meta.url));
+    execFileSync(process.execPath, [example, '--claims', ...(json ? ['--json'] : [])], { stdio: 'inherit' });
+    if (!json) console.log('\nNext: run npx agenteval-core doctor in your project.');
+  });
 
 registerDoctor(program);
 registerCoding(program);

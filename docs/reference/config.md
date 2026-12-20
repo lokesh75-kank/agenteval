@@ -82,6 +82,10 @@ agenteval <command> [scenarios] [flags]
 
 The optional `[scenarios]` positional (file / directory / `manifest.yaml`) overrides the config's `scenarios`.
 
+### Coding CLI in the v0.6.0 candidate
+
+[Preview guided setup](../guide/guided-setup) for `demo`, `doctor --json`, `setup --suites`, `setup --approve` and `verify --json -`. Use `verify --claim tests-pass --suite <id> --passed <n>` to check a supplied count. [CI templates](../guide/github-actions) also work with v0.5.0.
+
 ### `agenteval doctor`
 
 Inspect the current directory with `agenteval doctor` or `agenteval doctor --json`. It checks default config and baseline filenames, reads known dependency names from package.json and validates the default coding policy. It skips symlinks and files over 1 MiB. No project modules, scripts, providers or checks run. Findings are suggestions and exit 0.

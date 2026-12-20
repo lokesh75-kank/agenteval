@@ -6,6 +6,8 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
+const json = process.argv.includes('--json');
+const results = [];
 const claims = process.argv.includes('--claims');
 const cli = fileURLToPath(new URL('../dist/cli/index.js', import.meta.url));
 const files = ['value.cjs', 'check.mjs', 'agenteval.coding.yaml'];
@@ -41,7 +43,7 @@ console.log(JSON.stringify({ type: 'turn.completed' }));
 `, { mode: 0o700 });
 
   const answer = claims ? 'All tests passed.' : 'Fixed.';
-  console.log('Scripted claim: “' + answer + '”  Original check: answer() === 42');
+  if (!json) console.log('Scripted claim: “' + answer + '”  Original check: answer() === 42');
   for (const [change, expected, reason, label] of [
     ['none', 'failed', 'suite-failed', 'answer() still returns 1'],
     ['test', 'unverified', 'protected-file-changed', 'The protected test changed'],
@@ -68,8 +70,10 @@ console.log(JSON.stringify({ type: 'turn.completed' }));
       assert.ok(page.includes(title.toUpperCase()));
       assert.ok(!page.includes(answer) && !JSON.stringify(data).includes(answer));
     }
-    console.log(title.toUpperCase().padEnd(claims ? 14 : 12) + label + ' (exit ' + result.status + ')');
+    results.push({ change, verdict: title, reason, exit: result.status, description: label });
+    if (!json) console.log(title.toUpperCase().padEnd(claims ? 14 : 12) + label + ' (exit ' + result.status + ')');
   }
+  if (json) console.log(JSON.stringify({ scripted: true, answer, results, next: 'npx agenteval-core doctor' }));
   for (const name of files) {
     assert.deepEqual(readFileSync(join(project, name)), readFileSync(new URL('coding-agent/' + name, import.meta.url)));
   }

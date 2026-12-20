@@ -4,6 +4,16 @@
 
 This package is the Python bridge to the AgentEval engine ([`agenteval-core` on npm](https://www.npmjs.com/package/agenteval-core)) — one engine, no duplicated logic. It requires **Node.js ≥ 20** on your PATH (the CLI tells you if it's missing).
 
+## Coding checks in the 0.2.0 candidate
+
+The bridge pins `agenteval-core` 0.6.0. This pairing must be verified on npm before releasing the wheel. Use Node.js 20+, npm and an active Python environment with pytest on macOS or Linux. After installing that wheel, run `agenteval --version` to check the engine. The Python package has its own version.
+
+- Try `agenteval demo` in a temporary project without provider credentials.
+- At a trusted Git root, run `agenteval doctor` and review `agenteval setup --suites pytest`. Use the actual suite IDs from the preview if the tests live in a subdirectory.
+- Review the proposed commands and protected files before saving. Run `agenteval verify` separately. For structured output use `agenteval verify --json -`.
+
+[Guided setup](https://lokesh75-kank.github.io/agenteval/guide/guided-setup.html) · [CI templates](https://lokesh75-kank.github.io/agenteval/guide/github-actions.html)
+
 ## 60-second demo (no API keys)
 
 ```bash

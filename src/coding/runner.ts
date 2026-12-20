@@ -1,3 +1,4 @@
+import { runSuiteCheck } from './suite.js';
 import { assessClaim, type Claim, type TestClaim } from './claims.js';
 import { appendFileSync, mkdirSync, rmSync } from 'node:fs';
 import { randomUUID } from 'node:crypto';
@@ -30,11 +31,11 @@ function verdict(checks: Result[]): Outcome {
   return 'passed';
 }
 
-export async function runAttempt(root: string, policy: Policy, task?: Task, checkClaim = false): Promise<Attempt> {
+export async function runAttempt(root: string, policy: Policy, task?: Task, checkClaim = false, explicitClaim?: TestClaim): Promise<Attempt> {
   const started = Date.now();
   const run = randomUUID();
   const checks: Result[] = [];
-  let matched: TestClaim | undefined = task ? undefined : {}; // verify receives the explicit tests-pass claim from the caller.
+  let matched: TestClaim | undefined = task ? undefined : explicitClaim ?? {}; // verify receives the explicit tests-pass claim from the caller.
   let observations: Attempt['observations'];
   const finish = (problem?: string): Attempt => {
     if (problem) checks.push({ id: 'attempt', advisory: false, outcome: 'unverified', reason: problem });
@@ -79,7 +80,7 @@ export async function runAttempt(root: string, policy: Policy, task?: Task, chec
     if (protectedDigest(dir, policy.protect) !== protectedFiles) return finish('protected-file-changed');
     const finalFiles = fingerprint(dir);
     for (const check of policy.checks) {
-      const result = await execute([check.command, ...check.args], dir, policy.timeoutMs, run);
+      const result = await runSuiteCheck(check, dir, policy.timeoutMs, run);
       checks.push(scoreCheck(check, result));
       if (result.problem === 'interrupted') return finish('interrupted');
       if (fingerprint(dir) !== finalFiles || protectedDigest(dir, policy.protect) !== protectedFiles)

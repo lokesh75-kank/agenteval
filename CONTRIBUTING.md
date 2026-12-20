@@ -20,6 +20,10 @@ For a new public API or a larger change, share a small example in an issue first
 
 Try the [Vitest example](examples/vitest/) in a separate checkout. Adapt one check to your project and verify that a deliberate mistake fails. If you want to [share a working integration](https://github.com/lokesh75-kank/agenteval/issues/new?template=integration.yml), link to a public revision with a command others can run. Mark experiments as experiments. Use synthetic data and leave out private traces and reports.
 
+We count each independent repository once when its default branch contains a working check for that project. A maintainer should be able to reproduce a pass and an intentional failure at a specific revision. Dependency declarations, pending pull requests and standalone trials are tracked separately. We record automated CI use as a subset. A public listing is optional.
+
+[Try the CI templates](docs/guide/github-actions.md) · [Share a synthetic failure](https://github.com/lokesh75-kank/agenteval/issues/new?template=failure_case.yml)
+
 ## Run your first check
 
 Use Git, Node.js 20 or newer and pnpm 10. Check with `node --version` and `pnpm --version`. The coding demo runs on macOS or Linux. [Fork the repository](https://github.com/lokesh75-kank/agenteval/fork), then replace YOUR-USERNAME with your GitHub username.

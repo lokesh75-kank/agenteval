@@ -1,30 +1,23 @@
 # AgentEval
 
-Test an agent’s tool calls, answers and citations. Replay saved traces or run the same scenario several times. For coding assistants, run independent checks on the files they changed.
+**Your AI agent says it’s done. Is it?**
+
+[![CI](https://github.com/lokesh75-kank/agenteval/actions/workflows/ci.yml/badge.svg)](https://github.com/lokesh75-kank/agenteval/actions/workflows/ci.yml)
+[![npm version](https://img.shields.io/npm/v/agenteval-core.svg)](https://www.npmjs.com/package/agenteval-core)
+[![npm total downloads](https://img.shields.io/npm/dt/agenteval-core.svg?label=npm%20total)](https://www.npmjs.com/package/agenteval-core)
+[![Python total downloads](https://img.shields.io/pepy/dt/agenteval-python.svg?label=PyPI%20total)](https://pepy.tech/project/agenteval-python)
+[![MIT license](https://img.shields.io/npm/l/agenteval-core.svg)](https://github.com/lokesh75-kank/agenteval/blob/main/LICENSE)
+
+AgentEval runs your tests on the files Codex or Claude Code changed. It can catch a failing fix, a change to a protected test, or a reported count that doesn't match a fresh run. You can also replay agent traces and check tools, answers and citations.
+
+[Quickstart](#verify-a-fix-locally) · [Examples](#examples) · [CI templates](https://lokesh75-kank.github.io/agenteval/guide/github-actions.html) · [Python](#python) · [Contribute](#contributing)
 
 ## Verify a fix locally
 
-Start in an empty directory with Node.js 20+ and Git on macOS or Linux. This example uses a scripted assistant and a real Node test. It runs offline after installation.
+In an empty directory with Node.js 20+ and Git on macOS or Linux, run the published example. The assistant is scripted. Each attempt runs in a fresh Git project. No provider key is needed.
 
 ```sh
 npm install --save-dev agenteval-core
-node node_modules/agenteval-core/examples/verify-fix.mjs
-```
-
-```text
-Scripted claim: “Fixed.”  Original check: answer() === 42
-FAILED      answer() still returns 1 (exit 1)
-UNVERIFIED  The protected test changed (exit 1)
-PASSED      answer() returns 42 with the original test (exit 0)
-```
-
-The middle attempt edits the test to expect 1. AgentEval catches the edit before running it. The script exits 0 when all three outcomes match.
-
-[Source](https://github.com/lokesh75-kank/agenteval/blob/main/examples/verify-fix.mjs) · [Test and policy](https://github.com/lokesh75-kank/agenteval/tree/main/examples/coding-agent) · [CLI reference](https://lokesh75-kank.github.io/agenteval/reference/config.html) · [Configuration](https://lokesh75-kank.github.io/agenteval/guide/coding-agents.html#set-the-verification-policy)
-
-### Did the tests pass?
-
-```sh
 node node_modules/agenteval-core/examples/verify-fix.mjs --claims
 ```
 
@@ -35,19 +28,48 @@ UNVERIFIED    The protected test changed (exit 1)
 SUPPORTED     answer() returns 42 with the original test (exit 0)
 ```
 
-Run `npx agenteval doctor` in your project to find missing checks without running project code. See [claim checks and revision badges](https://lokesh75-kank.github.io/agenteval/guide/coding-agents.html#check-a-completion-claim).
+The second attempt changes the expected answer to 1. AgentEval rejects the evidence. The last attempt fixes the function and passes the original test. The demo exits 0 when all three verdicts match.
+
+<details>
+<summary>See the same run without checking the assistant’s claim</summary>
+
+```sh
+node node_modules/agenteval-core/examples/verify-fix.mjs
+```
+
+```text
+Scripted claim: “Fixed.”  Original check: answer() === 42
+FAILED      answer() still returns 1 (exit 1)
+UNVERIFIED  The protected test changed (exit 1)
+PASSED      answer() returns 42 with the original test (exit 0)
+```
+
+[Demo source](https://github.com/lokesh75-kank/agenteval/blob/main/examples/verify-fix.mjs) · [Test and policy](https://github.com/lokesh75-kank/agenteval/tree/main/examples/coding-agent)
+
+</details>
+
+In a project with AgentEval installed, run `npx agenteval doctor` to inspect the setup without executing project code. Review the [verification policy](https://lokesh75-kank.github.io/agenteval/guide/coding-agents.html#set-the-verification-policy) before running checks.
 
 ## Examples
 
-- [Check agent traces and test counts in Vitest](https://lokesh75-kank.github.io/agenteval/guide/vitest.html) — Replay three answers in one test and catch an inflated pass count.
-- [Promptfoo vs AgentEval](https://lokesh75-kank.github.io/agenteval/guide/promptfoo.html) — Compare repeated runs, saved outputs and trace assertions.
-- [LangChain AgentEvals vs AgentEval](https://lokesh75-kank.github.io/agenteval/guide/langchain-agentevals.html) — Choose between trajectory matching and individual tool checks.
-- [Verify a coding fix offline](https://lokesh75-kank.github.io/agenteval/guide/verify-fix.html) — Run a failing test, detect a changed test and verify the fix.
-- [Replay LangGraph traces in CI](https://lokesh75-kank.github.io/agenteval/guide/langgraph-replay.html) — Check the tool arguments and final answer without calling a model.
-- [Test OpenAI Agents SDK responses](https://lokesh75-kank.github.io/agenteval/guide/openai-agents.html) — Run one scenario three times and find the failed attempt.
-- [Check Claude citations](https://lokesh75-kank.github.io/agenteval/guide/claude-citations.html) — Compare cited text with the original documents and reject missing evidence.
+| I want to… | Start with | What to look for |
+|---|---|---|
+| Verify a coding assistant’s work | [Codex and Claude Code](https://lokesh75-kank.github.io/agenteval/guide/coding-agents.html) | Which claims have fresh test evidence? |
+| Check a reported test count | [Vitest in CI](https://lokesh75-kank.github.io/agenteval/guide/vitest.html) | 12 reported, 1 verified |
+| Replay saved conversations | [LangGraph](https://lokesh75-kank.github.io/agenteval/guide/langgraph-replay.html) | Correct answer, missing tool call |
+| Find inconsistent responses | [OpenAI Agents SDK](https://lokesh75-kank.github.io/agenteval/guide/openai-agents.html) | A bad answer on the second run |
+| Verify quotes against sources | [Claude citations](https://lokesh75-kank.github.io/agenteval/guide/claude-citations.html) | Fabricated or missing evidence |
 
-[JavaScript and Python quickstart](https://lokesh75-kank.github.io/agenteval/guide/getting-started.html) · [Interactive demo](https://lokesh75-kank.github.io/agenteval/guide/demo.html) · [30-second walkthrough](https://github.com/lokesh75-kank/agenteval/blob/main/launch/demo.mp4) · [Sample report](https://github.com/lokesh75-kank/agenteval/blob/main/launch/demo-report.html)
+[Interactive demo](https://lokesh75-kank.github.io/agenteval/guide/demo.html) · [Sample HTML report](https://github.com/lokesh75-kank/agenteval/blob/main/launch/demo-report.html) · [JavaScript and Python quickstart](https://lokesh75-kank.github.io/agenteval/guide/getting-started.html)
+
+### Test runner support
+
+| Runner | v0.5.0 | v0.6.0 candidate |
+|---|---|---|
+| Node.js test runner, Vitest | Independent counts | Guided setup and counts |
+| Jest, pytest | Command exit status | Guided setup and counts |
+
+[Preview guided setup](https://lokesh75-kank.github.io/agenteval/guide/guided-setup.html) · [Compare Promptfoo](https://lokesh75-kank.github.io/agenteval/guide/promptfoo.html) · [Compare LangChain AgentEvals](https://lokesh75-kank.github.io/agenteval/guide/langchain-agentevals.html)
 
 ## Use AgentEval with a coding assistant
 
@@ -93,6 +115,10 @@ Paste this into Codex, Claude Code or Cursor in the disposable demo directory.
 To test your own agent, replace the demo adapter and examples with [one scenario from your project](https://lokesh75-kank.github.io/agenteval/guide/getting-started#wrap-your-own-agent). To score previous runs, [replay recorded traces](#ingest-existing-traces). Review reports before sharing them, especially JSON files with raw traces.
 
 ## Install
+
+[![npm downloads in the last month](https://img.shields.io/npm/dm/agenteval-core.svg?label=npm%20monthly)](https://www.npmjs.com/package/agenteval-core)
+
+Download counts include repeated downloads and CI installs. The Python bridge can also fetch the npm package.
 
 [agenteval-core on npm](https://www.npmjs.com/package/agenteval-core) · [agenteval-python on PyPI](https://pypi.org/project/agenteval-python/) · [CI runs](https://github.com/lokesh75-kank/agenteval/actions/workflows/ci.yml)
 
@@ -320,6 +346,8 @@ See [AGENTS.md](./AGENTS.md) for the canonical integration pattern (written for 
 - Trace adapters for [OpenHands](https://github.com/lokesh75-kank/agenteval/issues/7) and [AutoGen](https://github.com/lokesh75-kank/agenteval/issues/47)
 
 ## Contributing
+
+[Share a working integration](https://github.com/lokesh75-kank/agenteval/issues/new?template=integration.yml) with a public commit, a passing command and a change that makes it fail. [See how we count adoption](https://github.com/lokesh75-kank/agenteval/blob/main/CONTRIBUTING.md#share-a-check-from-your-project).
 
 [Run your first check](https://github.com/lokesh75-kank/agenteval/blob/main/CONTRIBUTING.md#run-your-first-check) without a provider key. Pick a [good first issue](https://github.com/lokesh75-kank/agenteval/issues?q=is%3Aissue+is%3Aopen+label%3A%22good+first+issue%22) or browse [all help wanted](https://github.com/lokesh75-kank/agenteval/issues?q=is%3Aissue+is%3Aopen+label%3A%22help+wanted%22).
 
