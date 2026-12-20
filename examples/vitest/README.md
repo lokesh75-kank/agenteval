@@ -13,10 +13,12 @@ cd "$project"
 git init -q
 echo node_modules/ > .gitignore
 npm init -y
-npm install --ignore-scripts --save-dev --save-exact agenteval-core@0.5.0 vitest@4.1.12
+npm install --ignore-scripts --legacy-peer-deps --save-dev --save-exact agenteval-core@0.5.0 vitest@4.1.12
 npx vitest run refund.test.mjs
 node check-count.mjs 1
 ```
+
+The temporary project uses `--legacy-peer-deps` because npm 10.9.3 can fail with `edgesOut` while resolving optional Vitest peers. Keep the flag local to this demo. In an existing Vitest project, install only `agenteval-core` using your usual dependency settings.
 
 Expect `MATCH  reported 1, verified 1` and exit 0. Try a wrong count separately.
 
