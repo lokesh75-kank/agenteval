@@ -37,6 +37,7 @@ export default defineConfig({
           { text: 'Replay LangGraph traces in CI', link: '/guide/langgraph-replay' },
           { text: 'Test OpenAI Agents SDK responses', link: '/guide/openai-agents' },
           { text: 'Check Claude citations', link: '/guide/claude-citations' },
+          { text: 'AI Failure Museum', link: '/guide/failure-museum' },
         ],
       },
       {
