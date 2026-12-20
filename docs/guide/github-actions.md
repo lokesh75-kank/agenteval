@@ -9,11 +9,11 @@ Add an independent check to an existing trusted Node project. These templates us
 
 ## Reproduce a failure first
 
-Use a disposable Git repository. Install Node.js 20 or later and npm. Keep `node_modules/` in `.gitignore`. The example uses the published v0.5.0 engine.
+Use a disposable Git repository. Install Node.js 20 or later and npm. Keep `node_modules/` in `.gitignore`. The example uses the published v0.6.0 engine.
 
 ```sh
 npm init -y
-npm install --save-dev --save-exact agenteval-core@0.5.0
+npm install --save-dev --save-exact agenteval-core@0.6.0
 ```
 
 Create `answer.test.cjs` with this check.
@@ -54,7 +54,7 @@ Put this after installing your project dependencies. The step writes a summary e
 
 ## Start with a complete workflow
 
-Copy the following to `.github/workflows/verify.yml`. Commit the lockfile and policy. Replace the install step if your trusted project needs a different package manager or build step. For pytest in the v0.6.0 candidate, also install Python, pytest and the project’s Python dependencies before verification.
+Copy the following to `.github/workflows/verify.yml`. Commit the lockfile and policy. Replace the install step if your trusted project needs a different package manager or build step. For pytest, also install Python, pytest and the project’s Python dependencies before verification.
 
 <<< ../../examples/github-actions/verify.yml{yaml}
 

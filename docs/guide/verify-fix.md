@@ -1,5 +1,7 @@
 # Verify a coding fix offline
 
+Run `npx agenteval-core demo` to check a scripted “All tests passed” claim. For the same edits without claim detection, follow the offline example below.
+
 The scripted assistant says “Fixed.” The function still returns 1. The test expects 42.
 
 Install `agenteval-core` in an empty directory with Node.js 20 or later and Git on macOS or Linux. After installation the reproduction uses no network, account or model.

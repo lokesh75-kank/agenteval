@@ -2,10 +2,14 @@
 
 > Test LLM agent reliability, replay tool calls and responses, check citations and detect regressions in CI. MIT licensed. Use agenteval-core on npm or agenteval-python on PyPI. Both require Node.js 20 or later.
 
+## Verify a coding change
+
+Run `npx agenteval-core demo --json` for a scripted example. At the Git root, inspect `npx agenteval-core doctor --json`. Show the proposed checks, protected files and warnings. Only save a policy after explicit approval. Run trusted checks separately with `npx agenteval-core verify --json -`. For Python, install `agenteval-python` and use `agenteval` in place of `npx agenteval-core`.
+
 ## Runnable examples
 
 - [GitHub Actions verification templates](https://lokesh75-kank.github.io/agenteval/guide/github-actions.html) — Run an independent check without provider credentials.
-- [Guided setup for four runners](https://lokesh75-kank.github.io/agenteval/guide/guided-setup.html) — Preview the v0.6.0 candidate with terminal and JSON examples.
+- [Guided setup for four runners](https://lokesh75-kank.github.io/agenteval/guide/guided-setup.html) — Use the v0.6.0 CLI interactively or with JSON.
 - [Check agent traces and test counts in Vitest](https://lokesh75-kank.github.io/agenteval/guide/vitest.html) — Replay three answers in one test and catch an inflated pass count.
 - [Verify a coding fix offline](https://lokesh75-kank.github.io/agenteval/guide/verify-fix.html) — Run a failing test, detect a changed test and verify the fix.
 - [Replay LangGraph traces in CI](https://lokesh75-kank.github.io/agenteval/guide/langgraph-replay.html) — Check the tool arguments and final answer without calling a model.

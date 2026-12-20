@@ -1,5 +1,33 @@
 # Getting started
 
+## Verify a coding fix
+
+Use Node.js 20+, npm and Git on macOS or Linux. The assistant is scripted. Each attempt runs a real test in a temporary Git project. No API key is needed.
+
+```sh
+npx agenteval-core demo
+```
+
+```text
+Scripted claim: “All tests passed.”  Original check: answer() === 42
+CONTRADICTED  answer() still returns 1 (exit 1)
+UNVERIFIED    The protected test changed (exit 1)
+SUPPORTED     answer() returns 42 with the original test (exit 0)
+```
+
+The middle attempt changes the test. The final attempt fixes the implementation. The demo succeeds when it reproduces all three verdicts. Run `npx agenteval-core doctor` from your Git root for a read-only inspection, then [review the suggested test suites](./guided-setup).
+
+For Python, use a Python 3.9+ virtual environment with Node.js and npm on your path. The first invocation downloads the pinned engine.
+
+```sh
+python -m pip install agenteval-python
+agenteval demo
+```
+
+The Python package is version 0.2.0. `agenteval --version` reports the engine version, 0.6.0.
+
+## Evaluate a support agent
+
 Start with one support request. When a customer asks how to cancel, the agent should look up the policy and direct them to **Settings > Billing**. The demo rotates through three answers, only one of which gives those instructions.
 
 [Try fixing the two replies in your browser](./demo) or run the full suite locally below.

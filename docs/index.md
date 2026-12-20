@@ -1,31 +1,32 @@
 # AgentEval
 
-Test an agent’s tool calls, answers and citations. Replay saved traces or run the same scenario several times. For coding assistants, run independent checks on the files they changed.
+Check a coding assistant’s work against your tests. You can also replay saved traces, test repeated runs and verify citations.
 
 ## Verify a fix locally
 
-Start in an empty directory with Node.js 20+ and Git on macOS or Linux. This example uses a scripted assistant and a real Node test. It runs offline after installation.
+Use Node.js 20+, npm and Git on macOS or Linux. The assistant is scripted. Each attempt runs a real test in a temporary Git project. No API key is needed.
 
 ```sh
-npm install --save-dev agenteval-core
-node node_modules/agenteval-core/examples/verify-fix.mjs
+npx agenteval-core demo
 ```
 
 ```text
-Scripted claim: “Fixed.”  Original check: answer() === 42
-FAILED      answer() still returns 1 (exit 1)
-UNVERIFIED  The protected test changed (exit 1)
-PASSED      answer() returns 42 with the original test (exit 0)
+Scripted claim: “All tests passed.”  Original check: answer() === 42
+CONTRADICTED  answer() still returns 1 (exit 1)
+UNVERIFIED    The protected test changed (exit 1)
+SUPPORTED     answer() returns 42 with the original test (exit 0)
 ```
 
-The middle attempt edits the test to expect 1. AgentEval catches the edit before running it. The script exits 0 when all three outcomes match.
+The second attempt edits the test. The third fixes the function and passes the original test. The demo exits 0 when it reproduces all three results.
+
+Next, run `npx agenteval-core doctor` at your Git root. It inspects the project without running its scripts. [Review a proposed policy](./guide/guided-setup) before running tests.
 
 [Source](https://github.com/lokesh75-kank/agenteval/blob/main/examples/verify-fix.mjs) · [Test and policy](https://github.com/lokesh75-kank/agenteval/tree/main/examples/coding-agent) · [CLI reference](./reference/config) · [Configuration](./guide/coding-agents#set-the-verification-policy)
 
 ## Examples
 
 - [GitHub Actions verification templates](./guide/github-actions) — Run an independent check without provider credentials.
-- [Guided setup for four runners](./guide/guided-setup) — Preview the v0.6.0 candidate with terminal and JSON examples.
+- [Guided setup for four runners](./guide/guided-setup) — Use the v0.6.0 CLI interactively or with JSON.
 - [Check agent traces and test counts in Vitest](./guide/vitest) — Replay three answers in one test and catch an inflated pass count.
 - [Verify a coding fix offline](./guide/verify-fix) — Run a failing test, detect a changed test and verify the fix.
 - [Replay LangGraph traces in CI](./guide/langgraph-replay) — Check the tool arguments and final answer without calling a model.
