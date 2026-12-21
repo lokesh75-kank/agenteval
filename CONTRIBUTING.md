@@ -24,6 +24,18 @@ We count each independent repository once when its default branch contains a wor
 
 [Try the CI templates](docs/guide/github-actions.md) · [Share a synthetic failure](https://github.com/lokesh75-kank/agenteval/issues/new?template=failure_case.yml)
 
+## Evidence for behavior changes
+
+Describe the developer problem and the smallest way to reproduce it. Include the relevant versions, command, expected result and observed result. For a new evaluation check, show both outcomes under the same rule.
+
+| Case | What to verify |
+|---|---|
+| Known failure | The expected assertion fails for the intended reason. A missing fixture or command error cannot establish this. |
+| Corrected control | The same check passes after correcting the behavior. |
+| Incomplete evidence | If a required result is missing or skipped, show how the report distinguishes that from a verified pass. |
+
+For example, if a run completes one test, a claim of twelve passes should fail and a claim of one should pass. Keep the test suite fixed. Label scripted claims clearly and limit conclusions to the evidence collected.
+
 ## Run your first check
 
 Use Git, Node.js 20 or newer and pnpm 10. Check with `node --version` and `pnpm --version`. The coding demo runs on macOS or Linux. [Fork the repository](https://github.com/lokesh75-kank/agenteval/fork), then replace YOUR-USERNAME with your GitHub username.
