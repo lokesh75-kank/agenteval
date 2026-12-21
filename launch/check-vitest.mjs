@@ -44,7 +44,9 @@ try {
     check('1', 1, /suite-failed/);
   }
   writeFileSync(spec, original.replace("test('every", "test.skip('every"));
-  check('1', 1, /UNVERIFIED/);
+  check('1', 1, /UNVERIFIED[\s\S]*no-tests/);
+  writeFileSync(spec, original);
+  check('1', 0, /^MATCH  reported 1, verified 1$/m);
   console.log('Vitest replay, tool arguments, final answer, skipped test and count checks passed.');
 } finally {
   rmSync(project, { recursive: true, force: true });
