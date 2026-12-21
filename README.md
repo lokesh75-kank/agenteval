@@ -353,7 +353,7 @@ See [AGENTS.md](./AGENTS.md) for the canonical integration pattern (written for 
 
 [Run your first check](https://github.com/lokesh75-kank/agenteval/blob/main/CONTRIBUTING.md#run-your-first-check) without a provider key. Pick a [good first issue](https://github.com/lokesh75-kank/agenteval/issues?q=is%3Aissue+is%3Aopen+label%3A%22good+first+issue%22) or browse [all help wanted](https://github.com/lokesh75-kank/agenteval/issues?q=is%3Aissue+is%3Aopen+label%3A%22help+wanted%22).
 
-The [AI Failure Museum](https://lokesh75-kank.github.io/agenteval/guide/failure-museum.html) accepts new cases any time. [Describe a failure](https://github.com/lokesh75-kank/agenteval/issues/new?template=failure_case.yml) without code, [add a runnable example](https://lokesh75-kank.github.io/agenteval/guide/failure-museum.html#contribute-a-failure-case) or [improve a check](https://github.com/lokesh75-kank/agenteval/blob/main/CONTRIBUTING.md#improve-a-check). Several contributors can try different approaches to the same challenge.
+The [AI Failure Museum](https://lokesh75-kank.github.io/agenteval/guide/failure-museum.html) accepts new cases any time. [Describe a failure](https://github.com/lokesh75-kank/agenteval/issues/new?template=failure_case.yml) without code, [add a runnable example](https://lokesh75-kank.github.io/agenteval/guide/failure-museum.html#contribute-a-failure-case) or [improve a check](https://github.com/lokesh75-kank/agenteval/blob/main/CONTRIBUTING.md#improve-a-check).
 
 Follow the [Code of Conduct](./CODE_OF_CONDUCT.md) and [report security issues privately](./SECURITY.md).
 
