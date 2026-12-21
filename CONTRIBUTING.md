@@ -12,8 +12,6 @@ You can start even when the issue list is empty.
 - [Reproduce a failure](docs/guide/failure-museum.md#contribute-a-failure-case) or pick a [report awaiting a reproduction](https://github.com/lokesh75-kank/agenteval/issues?q=is%3Aissue+is%3Aopen+%22Needs+a+reproduction%22+in%3Abody). Link your PR to the report so others can build on it.
 - [Improve a check](#improve-a-check) or [share a project integration](#share-a-check-from-your-project).
 
-A weekly challenge can have several responses. Reference it with `#number` in the PR description. Avoid closing the shared challenge when one response lands.
-
 ## Improve a check
 
 Add a test for a failure that escapes detection and a passing case for legitimate behavior. Keep the expected behavior fixed while you change the check. Link the report or explain the gap in your PR.
@@ -27,6 +25,18 @@ Try the [Vitest example](examples/vitest/) in a separate checkout. Adapt one che
 We count each independent repository once when its default branch contains a working check for that project. A maintainer should be able to reproduce a pass and an intentional failure at a specific revision. Dependency declarations, pending pull requests and standalone trials are tracked separately. We record automated CI use as a subset. A public listing is optional.
 
 [Try the CI templates](docs/guide/github-actions.md) · [Share a synthetic failure](https://github.com/lokesh75-kank/agenteval/issues/new?template=failure_case.yml)
+
+## Evidence for behavior changes
+
+Describe the developer problem and the smallest way to reproduce it. Include the relevant versions, command, expected result and observed result. For a new evaluation check, show both outcomes under the same rule.
+
+| Case | What to verify |
+|---|---|
+| Known failure | The expected assertion fails for the intended reason. A missing fixture or command error cannot establish this. |
+| Corrected control | The same check passes after correcting the behavior. |
+| Incomplete evidence | If a required result is missing or skipped, show how the report distinguishes that from a verified pass. |
+
+For example, if a run completes one test, a claim of twelve passes should fail and a claim of one should pass. Keep the test suite fixed. Label scripted claims clearly and limit conclusions to the evidence collected.
 
 ## Run your first check
 

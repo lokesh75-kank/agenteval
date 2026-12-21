@@ -93,7 +93,7 @@ See [Check Claude citations against source text](./claude-citations) for adapter
 
 ## Contribute a failure case
 
-Start with a [short report](https://github.com/lokesh75-kank/agenteval/issues/new?template=failure_case.yml) even if you cannot write a test. For a gallery entry, submit a pull request with a runnable pair. Link any related report or challenge without closing the shared challenge. A maintainer checks the pair before it enters the Museum.
+Start with a [short report](https://github.com/lokesh75-kank/agenteval/issues/new?template=failure_case.yml) even if you cannot write a test. For a gallery entry, submit a pull request with a runnable pair. Link the original report if there is one. A maintainer checks the pair before it enters the Museum.
 
 1. **Use synthetic or anonymized data only.** Never commit real session transcripts, API keys, credentials, customer data, or private local file paths.
 2. **Pair each failure with a passing control.** Include both the failing scripted case (exit `1`) and the corrected case (exit `0`) so contributors can verify the check distinguishes them.

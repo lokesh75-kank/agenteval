@@ -1,5 +1,17 @@
 # AgentEval - guide for AI coding agents
 
+## Working on AgentEval
+
+When changing this repository, start with the behavior a developer should be able to verify. Check whether the existing CLI, API or documentation already covers the case. Keep the change focused and preserve unrelated work.
+
+- Reproduce a bug before fixing it. For evaluation changes, run a failing example and a corrected control against the same check. Confirm the intended assertion or verdict explains the difference.
+- Preserve test coverage, thresholds and baselines. If the requested behavior changes a rule, explain the change and test both outcomes under the new rule.
+- Distinguish scripted examples, saved traces and fresh agent runs. Report the suite, counts, skipped or missing evidence and limits of the result. A successful demo can include an intentionally failed check.
+- Review commands and configuration before execution. Use synthetic inputs for public examples. Keep credentials, raw traces and private reports out of commits.
+- Follow the [contribution guide](https://github.com/lokesh75-kank/agenteval/blob/main/CONTRIBUTING.md) for relevant checks. Report what ran, what passed and what remains unverified.
+
+## Using AgentEval in another project
+
 Choose a path based on the project language and the evidence available.
 
 ## Verify coding changes
