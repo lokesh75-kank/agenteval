@@ -6,13 +6,15 @@ A first contribution can be a single failing test, a runnable example or a clear
 
 Browse [good first issues](https://github.com/lokesh75-kank/agenteval/issues?q=is%3Aissue+is%3Aopen+label%3A%22good+first+issue%22) or [all help wanted](https://github.com/lokesh75-kank/agenteval/issues?q=is%3Aissue+is%3Aopen+label%3A%22help+wanted%22). Check the issue, comments and linked PRs for work in progress. A short comment describing what you plan to try helps others coordinate.
 
-| If you like working on | Example task | Start here |
-|---|---|---|
-| YAML and examples | [Catch a forbidden tool call](https://github.com/lokesh75-kank/agenteval/issues/39) | [Assertions](docs/reference/assertions.md) |
-| Docs | [Start the AI Failure Museum](https://github.com/lokesh75-kank/agenteval/issues/37) | [Offline coding demo](docs/guide/verify-fix.md) |
-| TypeScript | [Fix duplicate retrieval hits](https://github.com/lokesh75-kank/agenteval/issues/43) | [Metrics tests](src/metrics/metrics.test.ts) |
-| Python | [Replay saved traces](https://github.com/lokesh75-kank/agenteval/issues/44) | [Python bridge](python/README.md) |
-| Benchmarks | [Design the first AgentEval Arena task](https://github.com/lokesh75-kank/agenteval/issues/41) | [Coding fixture](examples/coding-agent/) |
+You can start even when the issue list is empty.
+
+- [Report an agent failure](https://github.com/lokesh75-kank/agenteval/issues/new?template=failure_case.yml) with a fictional example. Choose **Needs a reproduction** if you have no code.
+- [Reproduce a failure](docs/guide/failure-museum.md#contribute-a-failure-case) or pick a [report awaiting a reproduction](https://github.com/lokesh75-kank/agenteval/issues?q=is%3Aissue+is%3Aopen+%22Needs+a+reproduction%22+in%3Abody). Link your PR to the report so others can build on it.
+- [Improve a check](#improve-a-check) or [share a project integration](#share-a-check-from-your-project).
+
+## Improve a check
+
+Add a test for a failure that escapes detection and a passing case for legitimate behavior. Keep the expected behavior fixed while you change the check. Link the report or explain the gap in your PR.
 
 For a new public API or a larger change, share a small example in an issue first. If you're stuck, post the command, what you expected and the sanitized output. Follow our [Code of Conduct](CODE_OF_CONDUCT.md).
 
@@ -114,7 +116,7 @@ node launch/check-examples.mjs
 
 ## Share a reproducible failure
 
-Start from a synthetic example. Include the task, the smallest input that reproduces it, the check that catches it, and a corrected control. Mark scripted failures explicitly. Test both outcomes from a clean directory. A contributor should be able to check the result without access to your account.
+For a runnable Museum entry, start from a synthetic example. Include the task, the smallest input that reproduces it, the check that catches it, and a corrected control. Mark scripted failures explicitly. Test both outcomes from a clean directory. A contributor should be able to check the result without access to your account.
 
 Use the [issue chooser](https://github.com/lokesh75-kank/agenteval/issues/new/choose) for bug reports, proposed failure cases and [adapter requests](https://github.com/lokesh75-kank/agenteval/issues/new?template=new_adapter.yml). Report security issues [privately](SECURITY.md). Only run trusted project configurations and verification commands.
 
